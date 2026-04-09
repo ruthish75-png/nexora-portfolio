@@ -60,6 +60,12 @@
 
     --gold: #ffd700;
     --gold-dark: #c9a227;
+
+    /* ── iOS easing curves ─────────────────────────────────────── */
+    --ease-ios-standard: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --ease-ios-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-ios-decelerate: cubic-bezier(0.0, 0.0, 0.2, 1);
+    --ease-ios-accelerate: cubic-bezier(0.4, 0.0, 1, 1);
   }
 
   .dark {
@@ -139,7 +145,7 @@
 }
 
 /* ============================================================
-   CUSTOM KEYFRAMES
+   CORE KEYFRAMES
    ============================================================ */
 @keyframes loaderPulse {
   0%,
@@ -248,56 +254,271 @@
 }
 
 /* ============================================================
+   WATER / BLOB ANIMATIONS — kept intact
+   ============================================================ */
+
+/* Liquid morphing blob for About section background */
+@keyframes blobMorph {
+  0% {
+    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+    transform: rotate(0deg) scale(1);
+  }
+  25% {
+    border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
+    transform: rotate(90deg) scale(1.04);
+  }
+  50% {
+    border-radius: 50% 60% 30% 60% / 30% 60% 70% 40%;
+    transform: rotate(180deg) scale(0.96);
+  }
+  75% {
+    border-radius: 60% 40% 60% 40% / 70% 30% 50% 60%;
+    transform: rotate(270deg) scale(1.02);
+  }
+  100% {
+    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes blobMorph2 {
+  0% {
+    border-radius: 40% 60% 60% 40% / 40% 60% 40% 60%;
+    transform: rotate(0deg) scale(1);
+  }
+  33% {
+    border-radius: 70% 30% 50% 50% / 30% 70% 60% 40%;
+    transform: rotate(-120deg) scale(1.06);
+  }
+  66% {
+    border-radius: 50% 50% 30% 70% / 60% 40% 70% 30%;
+    transform: rotate(-240deg) scale(0.94);
+  }
+  100% {
+    border-radius: 40% 60% 60% 40% / 40% 60% 40% 60%;
+    transform: rotate(-360deg) scale(1);
+  }
+}
+
+/* ============================================================
+   iOS-STYLE LIQUID TRANSITION KEYFRAMES
+   ============================================================ */
+
+/**
+ * liquidReveal — elements slide up with a spring-like, liquid motion.
+ * Used for cards, sections, content blocks entering from scroll.
+ * Duration recommendation: 0.7s–0.9s with var(--ease-ios-decelerate)
+ */
+@keyframes liquidReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(40px) scale(0.97);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.005);
+  }
+  80% {
+    transform: translateY(2px) scale(0.999);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/**
+ * liquidFadeScale — modal/card reveal with a gentle scale bloom.
+ * Like iOS sheet presentation — soft, confident, not bouncy.
+ * Duration recommendation: 0.6s with var(--ease-ios-spring)
+ */
+@keyframes liquidFadeScale {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(12px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.01) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/**
+ * liquidFloat — gentle ambient floating for decorative elements.
+ * Replaces butterfly motion — no wings, just a calm vertical bob.
+ */
+@keyframes liquidFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  35% {
+    transform: translateY(-10px);
+  }
+  70% {
+    transform: translateY(-6px);
+  }
+}
+
+/**
+ * smoothPulse — subtle scale breathe for CTA buttons.
+ * Draws attention without being distracting.
+ */
+@keyframes smoothPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.025);
+  }
+}
+
+/**
+ * glowPulse — smooth gold glow intensity cycle for borders & highlights.
+ */
+@keyframes glowPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 14px rgba(255, 215, 0, 0.3), 0 0 30px rgba(255, 215, 0, 0.1);
+  }
+  50% {
+    box-shadow: 0 0 28px rgba(255, 215, 0, 0.55), 0 0 60px
+      rgba(255, 215, 0, 0.2);
+  }
+}
+
+/**
+ * shimmerSweep — left-to-right gold shimmer on button hover.
+ */
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+/**
+ * heroFadeUp — staggered hero entrance (logo, headline, sub, CTA).
+ */
+@keyframes heroFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(32px) scale(0.96);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.005);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ============================================================
    UTILITY CLASSES
    ============================================================ */
 @layer utilities {
+  /* ── Base transition ───────────────────────────────────────── */
   .transition-smooth {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.4s var(--ease-ios-standard);
   }
 
+  /* ── iOS Spring transitions ───────────────────────────────── */
+  .transition-ios {
+    transition: all 0.4s var(--ease-ios-standard);
+  }
+  .transition-ios-spring {
+    transition: all 0.4s var(--ease-ios-spring);
+  }
+  .transition-ios-fast {
+    transition: all 0.25s var(--ease-ios-decelerate);
+  }
+
+  /* ── Glow ─────────────────────────────────────────────────── */
   .glow-gold {
     box-shadow: var(--glow-gold);
   }
+  .glow-pulse {
+    animation: glowPulse 2.8s var(--ease-ios-standard) infinite;
+  }
 
+  /* ── Text effects ─────────────────────────────────────────── */
   .text-glow-gold {
     text-shadow: 0 0 20px rgba(255, 215, 0, 0.6), 0 0 40px
       rgba(255, 215, 0, 0.3);
   }
 
+  /* ── Glass effects ────────────────────────────────────────── */
   .glass-effect {
     background: rgba(255, 255, 255, 0.03);
     backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.06);
   }
-
   .glass-effect-strong {
     background: rgba(0, 0, 0, 0.4);
     backdrop-filter: blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.1);
   }
 
+  /* ── Gradient utils ───────────────────────────────────────── */
   .gradient-primary {
     background: var(--gradient-primary);
   }
-
   .gradient-border {
     border: 1px solid;
     border-color: #ffd700;
   }
 
-  /* Scroll-triggered animation */
+  /* ── Scroll-triggered animation (legacy + upgraded) ───────── */
   .section-animate {
     opacity: 0;
-    transform: translateY(40px);
-    transition: opacity 0.7s ease, transform 0.7s ease;
+    transform: translateY(40px) scale(0.97);
+    transition: opacity 0.75s var(--ease-ios-decelerate), transform 0.75s
+      var(--ease-ios-decelerate);
   }
-
   .section-animate.animate-in {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 
-  /* Glass card */
+  /* ── Liquid reveal animation class ───────────────────────── */
+  .liquid-reveal {
+    opacity: 0;
+    animation: none;
+  }
+  .liquid-reveal.is-visible {
+    animation: liquidReveal 0.8s var(--ease-ios-decelerate) both;
+  }
+
+  /* ── Liquid fade-scale (headings, modals) ─────────────────── */
+  .liquid-fade-scale {
+    opacity: 0;
+    animation: none;
+  }
+  .liquid-fade-scale.is-visible {
+    animation: liquidFadeScale 0.65s var(--ease-ios-spring) both;
+  }
+
+  /* ── Ambient float (decorative elements) ─────────────────── */
+  .liquid-float {
+    animation: liquidFloat 5s var(--ease-ios-standard) infinite;
+  }
+
+  /* ── Hero sequence ────────────────────────────────────────── */
+  .hero-enter {
+    opacity: 0;
+    animation: heroFadeUp 0.9s var(--ease-ios-spring) both;
+  }
+
+  /* ── Glass card ───────────────────────────────────────────── */
   .glass-card {
     background: rgba(255, 255, 255, 0.03);
     backdrop-filter: blur(12px);
@@ -305,7 +526,7 @@
     border-radius: 12px;
   }
 
-  /* Buttons */
+  /* ── Buttons ──────────────────────────────────────────────── */
   .btn-primary {
     background: linear-gradient(135deg, #ffd700 0%, #c9a227 100%);
     color: #000000;
@@ -313,18 +534,40 @@
     border-radius: 9999px;
     font-weight: 700;
     font-family: var(--font-display);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.3s var(--ease-ios-spring);
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
     text-decoration: none;
     border: none;
     cursor: pointer;
+    position: relative;
+    overflow: hidden;
   }
-
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      rgba(255, 255, 255, 0.35) 50%,
+      transparent 65%
+    );
+    transform: translateX(-100%);
+    transition: none;
+    pointer-events: none;
+  }
+  .btn-primary:hover::after {
+    animation: shimmerSweep 0.55s var(--ease-ios-decelerate) forwards;
+  }
   .btn-primary:hover {
     box-shadow: 0 0 24px rgba(255, 215, 0, 0.5), 0 0 8px rgba(255, 215, 0, 0.3);
-    transform: translateY(-2px);
+    transform: scale(1.04) translateY(-2px);
+  }
+  .btn-primary:active {
+    transform: scale(0.97);
+    transition: transform 0.1s var(--ease-ios-accelerate);
   }
 
   .btn-secondary {
@@ -335,22 +578,44 @@
     font-weight: 600;
     font-family: var(--font-display);
     border: 1.5px solid #ffd700;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.3s var(--ease-ios-spring);
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
     text-decoration: none;
     cursor: pointer;
+    position: relative;
+    overflow: hidden;
   }
-
+  .btn-secondary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      rgba(255, 215, 0, 0.15) 50%,
+      transparent 65%
+    );
+    transform: translateX(-100%);
+    transition: none;
+    pointer-events: none;
+  }
+  .btn-secondary:hover::after {
+    animation: shimmerSweep 0.55s var(--ease-ios-decelerate) forwards;
+  }
   .btn-secondary:hover {
     background: linear-gradient(135deg, #ffd700 0%, #c9a227 100%);
     color: #000000;
     box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
-    transform: translateY(-2px);
+    transform: scale(1.04) translateY(-2px);
+  }
+  .btn-secondary:active {
+    transform: scale(0.97);
+    transition: transform 0.1s var(--ease-ios-accelerate);
   }
 
-  /* Gradient text */
+  /* ── Gradient text ────────────────────────────────────────── */
   .gradient-text {
     background: linear-gradient(135deg, #ffd700 0%, #c9a227 50%, #ffd700 100%);
     -webkit-background-clip: text;
@@ -358,7 +623,7 @@
     background-clip: text;
   }
 
-  /* Typing cursor */
+  /* ── Typing cursor ────────────────────────────────────────── */
   .cursor-blink {
     display: inline-block;
     width: 2px;
@@ -369,14 +634,14 @@
     animation: cursorBlink 0.8s ease-in-out infinite;
   }
 
-  /* Animated background gradient */
+  /* ── Animated background gradient ────────────────────────── */
   .animated-bg {
     background: linear-gradient(-45deg, #000000, #0a0800, #100d00, #050300);
     background-size: 400% 400%;
     animation: gradientShift 8s ease infinite;
   }
 
-  /* Section title underline */
+  /* ── Section title underline ──────────────────────────────── */
   .section-title-underline::after {
     content: "";
     display: block;
@@ -387,51 +652,115 @@
     border-radius: 2px;
   }
 
-  /* Skill bar */
+  /* ── Skill bar ────────────────────────────────────────────── */
   .skill-bar-fill {
     height: 8px;
     border-radius: 9999px;
     background: linear-gradient(90deg, #ffd700 0%, #c9a227 100%);
     width: 0%;
-    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: width 1.2s var(--ease-ios-decelerate);
   }
 
-  /* Gold border animation */
+  /* ── Gold border animation ────────────────────────────────── */
   .gold-border-glow {
     border: 1px solid rgba(255, 215, 0, 0.2);
-    transition: all 0.3s ease;
+    transition: all 0.4s var(--ease-ios-spring);
   }
-
   .gold-border-glow:hover {
     border-color: #ffd700;
     box-shadow: 0 0 20px rgba(255, 215, 0, 0.3), inset 0 0 20px
       rgba(255, 215, 0, 0.05);
   }
 
-  /* Loader */
+  /* ── Card hover (iOS spring) ──────────────────────────────── */
+  .card-hover {
+    transition: transform 0.4s var(--ease-ios-spring), box-shadow 0.4s
+      var(--ease-ios-spring);
+  }
+  .card-hover:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 0 32px rgba(255, 215, 0, 0.18), 0 20px 50px
+      rgba(0, 0, 0, 0.55);
+  }
+  .card-hover:active {
+    transform: scale(0.98);
+    transition: transform 0.12s var(--ease-ios-accelerate);
+  }
+
+  /* ── Loader ───────────────────────────────────────────────── */
   .loader-text {
     animation: loaderFadeIn 0.5s ease forwards, loaderPulse 1.5s ease-in-out
       0.5s infinite;
   }
-
   .loader-fade-out {
     animation: loaderFadeOut 0.5s ease forwards;
   }
 
-  /* Scroll progress */
+  /* ── Scroll progress ──────────────────────────────────────── */
   .scroll-progress-bar {
     transition: width 0.1s linear;
     background: linear-gradient(90deg, #ffd700, #c9a227, #ffd700);
   }
 
-  /* Navbar scrolled */
+  /* ── Navbar ───────────────────────────────────────────────── */
   .navbar-scrolled {
     border-bottom: 1px solid rgba(255, 215, 0, 0.2);
     box-shadow: 0 4px 20px rgba(255, 215, 0, 0.05);
   }
+  /* Smooth glass fade-in when navbar gets the scrolled class */
+  .navbar-transition {
+    transition: background 0.6s var(--ease-ios-spring), backdrop-filter 0.6s
+      var(--ease-ios-spring), border-color 0.6s var(--ease-ios-spring),
+      box-shadow 0.6s var(--ease-ios-spring);
+  }
 
-  /* Mobile menu */
+  /* ── Mobile menu ──────────────────────────────────────────── */
   .mobile-menu-open {
-    animation: slideDown 0.3s ease forwards;
+    animation: liquidFadeScale 0.35s var(--ease-ios-spring) forwards;
+  }
+
+  /* ── Liquid morphing blobs ────────────────────────────────── */
+  .blob-gold {
+    background: radial-gradient(
+      ellipse at center,
+      rgba(255, 215, 0, 0.12) 0%,
+      rgba(201, 162, 39, 0.07) 50%,
+      transparent 70%
+    );
+    animation: blobMorph 18s ease-in-out infinite;
+    will-change: border-radius, transform;
+  }
+  .blob-gold-2 {
+    background: radial-gradient(
+      ellipse at center,
+      rgba(201, 162, 39, 0.1) 0%,
+      rgba(255, 140, 0, 0.06) 50%,
+      transparent 70%
+    );
+    animation: blobMorph2 22s ease-in-out infinite;
+    will-change: border-radius, transform;
+  }
+
+  /* ── Wave divider wrapper ─────────────────────────────────── */
+  .wave-divider-wrapper {
+    display: block;
+    line-height: 0;
+    overflow: hidden;
+  }
+
+  /* ── Reduced motion: honour system preference ─────────────── */
+  @media (prefers-reduced-motion: reduce) {
+    .liquid-reveal.is-visible,
+    .liquid-fade-scale.is-visible,
+    .hero-enter,
+    .section-animate,
+    .blob-gold,
+    .blob-gold-2,
+    .liquid-float {
+      animation: none;
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
   }
 }

@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXORA — Low Cost, High Quality Websites</title>
+  <meta name="description" content="NEXORA builds premium websites for small businesses, food stalls, and restaurants. Affordable, modern, and fast. Starting ₹1,999." />
+  <meta name="theme-color" content="#000000" />
+  <style>
+    /* ============================================================
+       CSS VARIABLES — Color Palette & Theme Tokens
+    ============================================================ */
+    :root {
+      --color-bg: #000000;
+      --color-gold: #FFD700;
+      --color-gold-dark: #C9A227;
+      --color-gold-light: #FFE980;
+      --color-gold-glow: rgba(255, 215, 0, 0.35);
+      --color-text: #F5F5F0;
+      --color-text-dim: #999890;
+      --color-glass: rgba(255, 215, 0, 0.04);
+      --color-glass-border: rgba(255, 215, 0, 0.15);
+      --color-card-bg: rgba(12, 12, 10, 0.90);
+      --radius: 16px;
+      --radius-sm: 10px;
+      /* iOS-style cubic-bezier spring easing */
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+      --ease-out: cubic-bezier(0, 0, 0.2, 1);
+      --transition: all 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+      --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, Arial, sans-serif;
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      color-scheme: dark;
+    }
+
+    body {
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font);
+      overflow-x: hidden;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+    ul { list-style: none; }
+    button { cursor: pointer; border: none; background: none; font-family: var(--font); }
+
+    /* ============================================================
+       SCROLL PROGRESS BAR
+    ============================================================ */
+    #scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--color-gold-dark), var(--color-gold), var(--color-gold-light), var(--color-gold));
+      background-size: 200% 100%;
+      z-index: 9999;
+      transition: width 0.08s linear;
+      animation: progressShimmer 2s linear infinite;
+    }
+    @keyframes progressShimmer {
+      0%   { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    /* ============================================================
+       PAGE LOADER — Luxury fade
+    ============================================================ */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      transition: opacity 0.8s var(--ease-out), visibility 0.8s var(--ease-out);
+      gap: 1.5rem;
+    }
+    #loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-logo-text {
+      font-size: 3.8rem;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      background: linear-gradient(135deg, var(--color-gold-dark) 0%, var(--color-gold) 50%, var(--color-gold-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: loaderBreath 1.4s ease-in-out infinite alternate;
+    }
+    @keyframes loaderBreath {
+      from { filter: drop-shadow(0 0 8px rgba(255,215,0,0.3)); opacity: 0.85; }
+      to   { filter: drop-shadow(0 0 40px rgba(255,215,0,1)); opacity: 1; }
+    }
+
+    .loader-bar-track {
+      width: 160px;
+      height: 2px;
+      background: rgba(255,215,0,0.12);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .loader-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--color-gold-dark), var(--color-gold));
+      border-radius: 2px;
+      animation: loaderFill 2.2s var(--ease-smooth) forwards;
+    }
+    @keyframes loaderFill {
+      0%   { width: 0%; }
+      60%  { width: 75%; }
+      100% { width: 100%; }
+    }
+
+    /* ============================================================
+       NAVBAR — iOS-style: hides on scroll down, shows on scroll up
+    ============================================================ */
+    #navbar {
+      position: fixed;
+      top: 2px; left: 0; right: 0;
+      z-index: 1000;
+      padding: 0 2.5rem;
+      height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 1px solid var(--color-glass-border);
+      /* iOS spring transform */
+      transform: translateY(0);
+      transition: transform 0.42s var(--ease-smooth), background 0.3s var(--ease-smooth), box-shadow 0.3s var(--ease-smooth);
+    }
+    #navbar.scrolled {
+      background: rgba(0, 0, 0, 0.88);
+      box-shadow: 0 1px 0 rgba(255,215,0,0.07), 0 8px 32px rgba(0,0,0,0.6);
+    }
+    #navbar.hidden-nav {
+      transform: translateY(-100%);
+    }
+
+    .nav-logo {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      background: linear-gradient(135deg, var(--color-gold-dark), var(--color-gold), var(--color-gold-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.8rem;
+      align-items: center;
+    }
+    .nav-links a {
+      color: var(--color-text-dim);
+      font-size: 0.88rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      transition: color 0.22s var(--ease-smooth);
+      position: relative;
+      padding-bottom: 2px;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 50%;
+      width: 0; height: 1.5px;
+      background: var(--color-gold);
+      border-radius: 1px;
+      transition: width 0.28s var(--ease-spring), left 0.28s var(--ease-spring);
+    }
+    .nav-links a:hover { color: var(--color-gold); }
+    .nav-links a:hover::after { width: 100%; left: 0; }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--color-gold-dark), var(--color-gold));
+      color: #000 !important;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.5rem 1.3rem;
+      border-radius: 50px;
+      transition: transform 0.28s var(--ease-spring), box-shadow 0.28s var(--ease-smooth) !important;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .nav-cta:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 6px 22px rgba(255,215,0,0.4);
+    }
+    .nav-cta::after { display: none !important; }
+
+    /* Hamburger */
+    #hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      width: 28px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    #hamburger span {
+      display: block;
+      height: 2px;
+      background: var(--color-gold);
+      border-radius: 2px;
+      transition: transform 0.35s var(--ease-spring), opacity 0.25s var(--ease-smooth);
+    }
+    #hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    #hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    #hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    #mobile-menu {
+      display: none;
+      position: fixed;
+      top: 68px; left: 0; right: 0;
+      background: rgba(0,0,0,0.97);
+      backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--color-glass-border);
+      padding: 1.2rem 2rem 2rem;
+      flex-direction: column;
+      gap: 0.8rem;
+      z-index: 999;
+      transform: translateY(-10px);
+      opacity: 0;
+      transition: opacity 0.3s var(--ease-smooth), transform 0.3s var(--ease-spring);
+    }
+    #mobile-menu.open {
+      display: flex;
+      transform: translateY(0);
+      opacity: 1;
+    }
+    #mobile-menu a {
+      color: var(--color-text-dim);
+      font-size: 1rem;
+      font-weight: 500;
+      padding: 0.7rem 0;
+      border-bottom: 1px solid rgba(255,215,0,0.07);
+      transition: color 0.2s, padding-left 0.22s var(--ease-spring);
+    }
+    #mobile-menu a:hover { color: var(--color-gold); padding-left: 4px; }
+    #mobile-menu .nav-cta {
+      display: inline-flex;
+      text-align: center;
+      margin-top: 0.6rem;
+      color: #000 !important;
+    }
+
+    /* ============================================================
+       LIQUID CLICK RIPPLE — global canvas overlay
+    ============================================================ */
+    #ripple-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9990;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ============================================================
+       SECTION SHARED STYLES
+    ============================================================ */
+    section {
+      padding: 6rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-wrapper { background: var(--color-bg); }
+    .section-wrapper.alt { background: #060606; }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-gold);
+      background: rgba(255,215,0,0.07);
+      border: 1px solid rgba(255,215,0,0.15);
+      border-radius: 50px;
+      padding: 0.28rem 0.95rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.85rem, 4vw, 2.9rem);
+      font-weight: 800;
+      margin-bottom: 0.8rem;
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+    }
+    .section-title .gold-line {
+      display: block;
+      height: 3px;
+      width: 52px;
+      background: linear-gradient(90deg, var(--color-gold-dark), var(--color-gold), transparent);
+      border-radius: 2px;
+      margin-top: 0.8rem;
+    }
+
+    .section-subtitle {
+      color: var(--color-text-dim);
+      font-size: 1.02rem;
+      max-width: 540px;
+      margin-bottom: 3rem;
+      line-height: 1.7;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 3.8rem;
+    }
+    .section-header .section-title .gold-line { margin: 0.8rem auto 0; }
+    .section-header .section-subtitle { margin: 0.9rem auto 0; }
+
+    /* ============================================================
+       SCROLL REVEAL — iOS-style spring entrance
+    ============================================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s var(--ease-smooth), transform 0.7s var(--ease-spring);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-left  { transform: translateX(-28px); }
+    .reveal-right { transform: translateX(28px);  }
+    .reveal-left.visible, .reveal-right.visible { transform: translateX(0); }
+    .reveal-scale { transform: scale(0.94) translateY(14px); }
+    .reveal-scale.visible { transform: scale(1) translateY(0); }
+
+    .reveal-delay-1 { transition-delay: 0.08s; }
+    .reveal-delay-2 { transition-delay: 0.16s; }
+    .reveal-delay-3 { transition-delay: 0.24s; }
+    .reveal-delay-4 { transition-delay: 0.32s; }
+    .reveal-delay-5 { transition-delay: 0.40s; }
+
+    /* ============================================================
+       HERO SECTION
+    ============================================================ */
+    #hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 640px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 0;
+      max-width: 100%;
+      margin: 0;
+    }
+
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    /* Liquid gold gradient blob background */
+    .hero-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+      animation: blobFloat 12s ease-in-out infinite alternate;
+    }
+    .hero-blob-1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(255,215,0,0.07) 0%, transparent 70%);
+      top: -10%; left: 15%;
+      animation-duration: 14s;
+    }
+    .hero-blob-2 {
+      width: 380px; height: 380px;
+      background: radial-gradient(circle, rgba(201,162,39,0.06) 0%, transparent 70%);
+      bottom: 5%; right: 10%;
+      animation-duration: 10s;
+      animation-delay: -4s;
+    }
+    @keyframes blobFloat {
+      0%   { transform: translate(0, 0) scale(1); }
+      33%  { transform: translate(20px, -30px) scale(1.06); }
+      66%  { transform: translate(-15px, 20px) scale(0.96); }
+      100% { transform: translate(10px, -10px) scale(1.03); }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 2rem 1.5rem;
+      max-width: 820px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(255,215,0,0.08);
+      border: 1px solid rgba(255,215,0,0.22);
+      border-radius: 50px;
+      padding: 0.45rem 1.15rem;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--color-gold);
+      margin-bottom: 1.6rem;
+      letter-spacing: 0.05em;
+      animation: heroFadeDown 0.9s var(--ease-spring) both;
+      backdrop-filter: blur(8px);
+    }
+    @keyframes heroFadeDown {
+      from { opacity: 0; transform: translateY(-22px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .hero-title {
+      font-size: clamp(3rem, 7.5vw, 5.6rem);
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      margin-bottom: 1.2rem;
+      animation: heroFadeUp 1s var(--ease-spring) 0.12s both;
+    }
+    .hero-title .gold-text {
+      background: linear-gradient(135deg, var(--color-gold-dark) 0%, var(--color-gold) 50%, var(--color-gold-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+    }
+    @keyframes heroFadeUp {
+      from { opacity: 0; transform: translateY(32px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .hero-typing-wrapper {
+      font-size: clamp(1.1rem, 2.8vw, 1.5rem);
+      font-weight: 600;
+      color: var(--color-text-dim);
+      margin-bottom: 1.3rem;
+      height: 2.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      animation: heroFadeUp 1s var(--ease-spring) 0.22s both;
+    }
+    #typed-text { color: var(--color-gold); }
+    .cursor-blink {
+      display: inline-block;
+      width: 2px;
+      height: 1.2em;
+      background: var(--color-gold);
+      margin-left: 1px;
+      vertical-align: middle;
+      border-radius: 1px;
+      animation: cursorBlink 0.85s steps(1) infinite;
+    }
+    @keyframes cursorBlink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    .hero-desc {
+      font-size: 1.07rem;
+      color: var(--color-text-dim);
+      max-width: 540px;
+      margin: 0 auto 2.2rem;
+      line-height: 1.72;
+      animation: heroFadeUp 1s var(--ease-spring) 0.3s both;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 2.2rem;
+      animation: heroFadeUp 1s var(--ease-spring) 0.4s both;
+    }
+
+    /* ============================================================
+       BUTTONS
+    ============================================================ */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--color-gold-dark), var(--color-gold) 60%, var(--color-gold-light));
+      color: #000;
+      font-weight: 700;
+      font-size: 0.94rem;
+      padding: 0.9rem 2.1rem;
+      border-radius: 50px;
+      transition: transform 0.3s var(--ease-spring), box-shadow 0.3s var(--ease-smooth);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 48px;
+      position: relative;
+      overflow: hidden;
+      letter-spacing: 0.02em;
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.28) 50%, transparent 70%);
+      transform: translateX(-200%);
+      transition: transform 0.6s var(--ease-smooth);
+    }
+    .btn-primary:hover::before { transform: translateX(200%); }
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 12px 36px rgba(255,215,0,0.4);
+    }
+    .btn-primary:active {
+      transform: scale(0.97);
+      box-shadow: 0 4px 16px rgba(255,215,0,0.25);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--color-gold);
+      font-weight: 600;
+      font-size: 0.94rem;
+      padding: 0.87rem 2rem;
+      border-radius: 50px;
+      border: 1.5px solid rgba(255,215,0,0.35);
+      transition: transform 0.3s var(--ease-spring), box-shadow 0.3s var(--ease-smooth), background 0.25s, border-color 0.25s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 48px;
+      letter-spacing: 0.02em;
+    }
+    .btn-outline:hover {
+      background: rgba(255,215,0,0.07);
+      border-color: var(--color-gold);
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 10px 28px rgba(255,215,0,0.18);
+    }
+    .btn-outline:active { transform: scale(0.97); }
+
+    .hero-trust {
+      font-size: 0.86rem;
+      color: var(--color-text-dim);
+      letter-spacing: 0.04em;
+      animation: heroFadeUp 1s var(--ease-spring) 0.52s both;
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2.2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--color-text-dim);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      animation: heroFadeUp 1s var(--ease-spring) 0.8s both;
+    }
+    .scroll-mouse {
+      width: 22px; height: 36px;
+      border: 1.5px solid rgba(255,215,0,0.35);
+      border-radius: 11px;
+      display: flex;
+      justify-content: center;
+      padding-top: 6px;
+    }
+    .scroll-wheel {
+      width: 3px; height: 8px;
+      background: var(--color-gold);
+      border-radius: 2px;
+      animation: scrollWheelBounce 1.8s ease-in-out infinite;
+    }
+    @keyframes scrollWheelBounce {
+      0%, 100% { transform: translateY(0); opacity: 1; }
+      50%       { transform: translateY(8px); opacity: 0.3; }
+    }
+
+    /* ============================================================
+       WAVE DIVIDER (Liquid Gold SVG)
+    ============================================================ */
+    .wave-divider {
+      width: 100%;
+      overflow: hidden;
+      line-height: 0;
+      position: relative;
+      height: 60px;
+    }
+    .wave-divider svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ============================================================
+       SERVICES SECTION
+    ============================================================ */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.4rem;
+    }
+
+    .service-card {
+      background: var(--color-card-bg);
+      border: 1px solid var(--color-glass-border);
+      border-radius: var(--radius);
+      padding: 2.1rem 1.7rem;
+      transition: transform 0.35s var(--ease-spring), border-color 0.3s, box-shadow 0.3s;
+      backdrop-filter: blur(12px);
+      position: relative;
+      overflow: hidden;
+      will-change: transform;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,215,0,0.04) 0%, transparent 55%);
+      pointer-events: none;
+    }
+    .service-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .service-card:hover::after { opacity: 1; }
+    .service-card:hover {
+      transform: translateY(-10px) scale(1.01);
+      border-color: rgba(255,215,0,0.45);
+      box-shadow: 0 20px 60px rgba(255,215,0,0.13), 0 0 0 1px rgba(255,215,0,0.08);
+    }
+
+    .service-icon {
+      font-size: 2.4rem;
+      margin-bottom: 1.2rem;
+      display: block;
+      filter: drop-shadow(0 0 8px rgba(255,215,0,0.3));
+    }
+    .service-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+      color: var(--color-text);
+    }
+    .service-desc {
+      font-size: 0.89rem;
+      color: var(--color-text-dim);
+      line-height: 1.68;
+    }
+
+    /* ============================================================
+       PROJECTS SECTION
+    ============================================================ */
+    .filter-tabs {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 2.8rem;
+    }
+    .filter-tab {
+      padding: 0.52rem 1.35rem;
+      border-radius: 50px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: 1.5px solid var(--color-glass-border);
+      color: var(--color-text-dim);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.28s var(--ease-spring);
+      letter-spacing: 0.02em;
+      min-height: 40px;
+    }
+    .filter-tab:hover,
+    .filter-tab.active {
+      border-color: var(--color-gold);
+      color: var(--color-gold);
+      background: rgba(255,215,0,0.07);
+      transform: translateY(-1px);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.4rem;
+    }
+
+    .project-card {
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--color-card-bg);
+      border: 1px solid var(--color-glass-border);
+      transition: transform 0.38s var(--ease-spring), border-color 0.3s, box-shadow 0.3s;
+      position: relative;
+    }
+    .project-card.hidden { display: none; }
+    .project-card:hover {
+      border-color: rgba(255,215,0,0.35);
+      box-shadow: 0 18px 52px rgba(255,215,0,0.12);
+      transform: translateY(-6px) scale(1.01);
+    }
+
+    .project-image {
+      height: 190px;
+      position: relative;
+      overflow: hidden;
+    }
+    .project-image-bg {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s var(--ease-smooth);
+    }
+    .project-card:hover .project-image-bg { transform: scale(1.08); }
+
+    .project-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.32s var(--ease-smooth);
+    }
+    .project-card:hover .project-overlay { opacity: 1; }
+
+    .project-body { padding: 1.35rem; }
+    .project-category {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--color-gold);
+      background: rgba(255,215,0,0.08);
+      border-radius: 50px;
+      padding: 0.2rem 0.72rem;
+      margin-bottom: 0.6rem;
+    }
+    .project-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    .project-desc {
+      font-size: 0.84rem;
+      color: var(--color-text-dim);
+      line-height: 1.6;
+    }
+
+    /* ============================================================
+       PRICING SECTION
+    ============================================================ */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.4rem;
+      align-items: start;
+    }
+
+    .pricing-card {
+      background: var(--color-card-bg);
+      border: 1px solid var(--color-glass-border);
+      border-radius: var(--radius);
+      padding: 2.3rem 1.9rem;
+      transition: transform 0.35s var(--ease-spring), border-color 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .pricing-card.featured {
+      border-color: rgba(255,215,0,0.5);
+      box-shadow: 0 0 0 1px rgba(255,215,0,0.12), 0 28px 70px rgba(255,215,0,0.13);
+      transform: scale(1.04);
+    }
+    .pricing-card.featured::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--color-gold-dark), var(--color-gold), var(--color-gold-light));
+    }
+    .pricing-card:not(.featured):hover {
+      border-color: rgba(255,215,0,0.35);
+      box-shadow: 0 14px 44px rgba(255,215,0,0.1);
+      transform: translateY(-5px);
+    }
+
+    .pricing-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: linear-gradient(135deg, var(--color-gold-dark), var(--color-gold));
+      color: #000;
+      border-radius: 50px;
+      padding: 0.25rem 0.9rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .pricing-name {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+    }
+    .pricing-price {
+      font-size: 2.9rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--color-gold-dark), var(--color-gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1.5rem;
+      line-height: 1;
+    }
+
+    .pricing-features {
+      margin-bottom: 2rem;
+    }
+    .pricing-features li {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.88rem;
+      color: var(--color-text-dim);
+      padding: 0.48rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.035);
+    }
+    .pricing-features li::before {
+      content: '✓';
+      color: var(--color-gold);
+      font-weight: 700;
+      font-size: 0.84rem;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 4px rgba(255,215,0,0.5));
+    }
+
+    /* ============================================================
+       ABOUT SECTION
+    ============================================================ */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+
+    .about-greeting {
+      font-size: 1.95rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      letter-spacing: -0.01em;
+    }
+    .about-bio {
+      color: var(--color-text-dim);
+      line-height: 1.78;
+      margin-bottom: 2.2rem;
+      font-size: 0.97rem;
+    }
+
+    .skills-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-text-dim);
+      margin-bottom: 1.5rem;
+    }
+
+    .skill-item { margin-bottom: 1.3rem; }
+    .skill-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .skill-bar-track {
+      height: 6px;
+      background: rgba(255,215,0,0.09);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .skill-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--color-gold-dark), var(--color-gold), var(--color-gold-light));
+      border-radius: 3px;
+      width: 0%;
+      transition: width 1.4s cubic-bezier(0.34, 1.1, 0.64, 1);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+    }
+    .stat-card {
+      background: var(--color-card-bg);
+      border: 1px solid var(--color-glass-border);
+      border-radius: var(--radius);
+      padding: 1.8rem 1.3rem;
+      text-align: center;
+      transition: transform 0.3s var(--ease-spring), border-color 0.3s, box-shadow 0.3s;
+    }
+    .stat-card:hover {
+      border-color: rgba(255,215,0,0.38);
+      box-shadow: 0 10px 28px rgba(255,215,0,0.1);
+      transform: translateY(-4px) scale(1.02);
+    }
+    .stat-number {
+      font-size: 2.4rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--color-gold-dark), var(--color-gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+      margin-bottom: 0.4rem;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--color-text-dim);
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    /* ============================================================
+       WHY CHOOSE ME SECTION
+    ============================================================ */
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.4rem;
+    }
+
+    .why-card {
+      background: var(--color-card-bg);
+      border: 1px solid var(--color-glass-border);
+      border-radius: var(--radius);
+      padding: 2.1rem 1.7rem;
+      transition: transform 0.35s var(--ease-spring), border-color 0.3s, box-shadow 0.3s;
+    }
+    .why-card:hover {
+      transform: translateY(-8px) scale(1.01);
+      border-color: rgba(255,215,0,0.4);
+      box-shadow: 0 18px 48px rgba(255,215,0,0.12);
+    }
+    .why-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1.1rem;
+      display: block;
+      filter: drop-shadow(0 0 8px rgba(255,215,0,0.3));
+    }
+    .why-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+    }
+    .why-desc {
+      font-size: 0.88rem;
+      color: var(--color-text-dim);
+      line-height: 1.68;
+    }
+
+    /* ============================================================
+       CONTACT SECTION
+    ============================================================ */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.7fr;
+      gap: 3.5rem;
+      align-items: start;
+    }
+
+    .contact-info-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-text-dim);
+      margin-bottom: 1.6rem;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.05rem 1.25rem;
+      background: var(--color-card-bg);
+      border: 1px solid var(--color-glass-border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 1rem;
+      transition: transform 0.3s var(--ease-spring), border-color 0.3s, box-shadow 0.3s;
+      text-decoration: none;
+      color: var(--color-text);
+    }
+    .contact-item:hover {
+      border-color: rgba(255,215,0,0.38);
+      box-shadow: 0 8px 26px rgba(255,215,0,0.1);
+      transform: translateX(5px);
+    }
+    .contact-item-icon {
+      font-size: 1.4rem;
+      width: 2.4rem;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .contact-item-text { flex: 1; }
+    .contact-item-label {
+      font-size: 0.72rem;
+      color: var(--color-text-dim);
+      font-weight: 500;
+    }
+    .contact-item-value {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--color-gold);
+    }
+
+    /* Contact Form */
+    .contact-form {
+      background: var(--color-card-bg);
+      border: 1px solid var(--color-glass-border);
+      border-radius: var(--radius);
+      padding: 2.4rem;
+      backdrop-filter: blur(16px);
+    }
+
+    .form-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 1.8rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-group { margin-bottom: 1rem; }
+
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--color-text-dim);
+      margin-bottom: 0.48rem;
+      letter-spacing: 0.04em;
+    }
+
+    .form-control {
+      width: 100%;
+      background: rgba(255,255,255,0.035);
+      border: 1.5px solid var(--color-glass-border);
+      border-radius: 9px;
+      padding: 0.8rem 1.05rem;
+      font-size: 0.9rem;
+      font-family: var(--font);
+      color: var(--color-text);
+      transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+      outline: none;
+      min-height: 46px;
+    }
+    .form-control:focus {
+      border-color: rgba(255,215,0,0.5);
+      background: rgba(255,215,0,0.035);
+      box-shadow: 0 0 0 3px rgba(255,215,0,0.07);
+    }
+    .form-control.error {
+      border-color: #ff4545;
+      box-shadow: 0 0 0 3px rgba(255,69,69,0.08);
+    }
+    .form-control option { background: #111; color: var(--color-text); }
+
+    textarea.form-control {
+      min-height: 128px;
+      resize: vertical;
+    }
+
+    .field-error {
+      font-size: 0.76rem;
+      color: #ff6b6b;
+      margin-top: 0.32rem;
+      display: none;
+    }
+    .field-error.show { display: block; }
+
+    .form-success {
+      display: none;
+      text-align: center;
+      padding: 2.2rem 1rem;
+    }
+    .form-success.show { display: block; }
+    .form-success-icon { font-size: 3rem; margin-bottom: 0.9rem; }
+    .form-success-msg { font-size: 1.08rem; font-weight: 700; color: var(--color-gold); }
+    .form-success-sub { font-size: 0.88rem; color: var(--color-text-dim); margin-top: 0.5rem; }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    #footer {
+      background: #040404;
+      border-top: 1px solid var(--color-glass-border);
+      padding: 4.5rem 2.5rem 2.5rem;
+    }
+    .footer-inner { max-width: 1200px; margin: 0 auto; }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr;
+      gap: 3.5rem;
+      padding-bottom: 2.8rem;
+      border-bottom: 1px solid rgba(255,215,0,0.07);
+      margin-bottom: 2.2rem;
+    }
+    .footer-logo {
+      font-size: 1.9rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      background: linear-gradient(135deg, var(--color-gold-dark), var(--color-gold), var(--color-gold-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.7rem;
+    }
+    .footer-tagline {
+      font-size: 0.87rem;
+      color: var(--color-text-dim);
+      margin-bottom: 1.4rem;
+    }
+    .footer-socials { display: flex; gap: 0.65rem; }
+    .social-btn {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--color-glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: var(--color-text-dim);
+      transition: transform 0.28s var(--ease-spring), border-color 0.25s, color 0.25s, background 0.25s;
+      text-decoration: none;
+    }
+    .social-btn:hover {
+      border-color: var(--color-gold);
+      color: var(--color-gold);
+      background: rgba(255,215,0,0.07);
+      transform: translateY(-3px) scale(1.1);
+    }
+
+    .footer-col-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-gold);
+      margin-bottom: 1.3rem;
+    }
+    .footer-links a {
+      display: block;
+      font-size: 0.87rem;
+      color: var(--color-text-dim);
+      padding: 0.38rem 0;
+      transition: color 0.2s, padding-left 0.22s var(--ease-spring);
+    }
+    .footer-links a:hover { color: var(--color-gold); padding-left: 4px; }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .footer-copy, .footer-made {
+      font-size: 0.82rem;
+      color: var(--color-text-dim);
+    }
+
+    /* ============================================================
+       BACK TO TOP
+    ============================================================ */
+    #back-to-top {
+      position: fixed;
+      bottom: 2.2rem;
+      right: 2.2rem;
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-gold-dark), var(--color-gold));
+      color: #000;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 500;
+      border: none;
+      opacity: 0;
+      transform: translateY(20px) scale(0.9);
+      transition: opacity 0.38s var(--ease-smooth), transform 0.38s var(--ease-spring), box-shadow 0.3s;
+      box-shadow: 0 4px 18px rgba(255,215,0,0.28);
+    }
+    #back-to-top.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    #back-to-top:hover {
+      box-shadow: 0 10px 32px rgba(255,215,0,0.5);
+      transform: translateY(-4px) scale(1.08);
+    }
+
+    /* ============================================================
+       GOLD SHIMMER UTILITY
+    ============================================================ */
+    @keyframes shimmer {
+      0%   { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    .gold-shimmer {
+      background: linear-gradient(90deg, var(--color-gold-dark) 20%, var(--color-gold-light) 50%, var(--color-gold-dark) 80%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 3.5s linear infinite;
+    }
+
+    /* ============================================================
+       RESPONSIVE — TABLET
+    ============================================================ */
+    @media (max-width: 1024px) {
+      .services-grid { grid-template-columns: 1fr 1fr; }
+      .why-grid      { grid-template-columns: 1fr 1fr; }
+      .about-grid    { gap: 3rem; }
+    }
+
+    /* ============================================================
+       RESPONSIVE — MOBILE
+    ============================================================ */
+    @media (max-width: 768px) {
+      section { padding: 4.5rem 1.3rem; }
+      #navbar { padding: 0 1.3rem; }
+      .nav-links { display: none; }
+      #hamburger { display: flex; }
+
+      .services-grid { grid-template-columns: 1fr; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .pricing-grid  { grid-template-columns: 1fr; }
+      .pricing-card.featured { transform: none; }
+      .about-grid    { grid-template-columns: 1fr; gap: 2.5rem; }
+      .why-grid      { grid-template-columns: 1fr; }
+      .contact-grid  { grid-template-columns: 1fr; }
+      .form-row      { grid-template-columns: 1fr; }
+      .footer-top    { grid-template-columns: 1fr; gap: 2.2rem; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .stats-grid    { grid-template-columns: 1fr 1fr; }
+      .hero-buttons  { flex-direction: column; align-items: center; }
+      .btn-primary, .btn-outline { width: 100%; max-width: 290px; justify-content: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       GLOBAL RIPPLE CANVAS (liquid click effect)
+  ============================================================ -->
+  <canvas id="ripple-canvas" aria-hidden="true"></canvas>
+
+  <!-- ============================================================
+       SCROLL PROGRESS BAR
+  ============================================================ -->
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       PAGE LOADER
+  ============================================================ -->
+  <div id="loader" role="status" aria-label="Loading NEXORA">
+    <span class="loader-logo-text">NEXORA</span>
+    <div class="loader-bar-track">
+      <div class="loader-bar-fill"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       NAVBAR
+  ============================================================ -->
+  <nav id="navbar" role="navigation" aria-label="Main navigation">
+    <a href="#hero" class="nav-logo" aria-label="NEXORA Home">NEXORA</a>
+
+    <ul class="nav-links" role="list">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#projects">Portfolio</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li>
+        <a href="https://wa.me/918531079952?text=Hi%20NEXORA%2C%20I%20want%20to%20discuss%20a%20website"
+           target="_blank" rel="noopener noreferrer"
+           class="nav-cta" aria-label="Hire NEXORA on WhatsApp">Hire Me ↗</a>
+      </li>
+    </ul>
+
+    <button id="hamburger" aria-label="Toggle mobile menu" aria-expanded="false" aria-controls="mobile-menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" role="menu" aria-label="Mobile navigation">
+    <a href="#hero" role="menuitem">Home</a>
+    <a href="#services" role="menuitem">Services</a>
+    <a href="#projects" role="menuitem">Portfolio</a>
+    <a href="#pricing" role="menuitem">Pricing</a>
+    <a href="#about" role="menuitem">About</a>
+    <a href="#contact" role="menuitem">Contact</a>
+    <a href="https://wa.me/918531079952?text=Hi%20NEXORA%2C%20I%20want%20a%20website"
+       target="_blank" rel="noopener noreferrer"
+       class="nav-cta" role="menuitem">Hire Me ↗</a>
+  </div>
+
+  <!-- ============================================================
+       HERO SECTION
+  ============================================================ -->
+  <section id="hero" aria-label="Hero">
+    <!-- Animated canvas background -->
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+
+    <!-- Liquid gold blobs -->
+    <div class="hero-blob hero-blob-1" aria-hidden="true"></div>
+    <div class="hero-blob hero-blob-2" aria-hidden="true"></div>
+
+    <div class="hero-content">
+      <div class="hero-badge">✦ Premium Digital Agency for Small Business</div>
+
+      <h1 class="hero-title">
+        We Build<br>
+        <span class="gold-text">Websites That Grow</span><br>
+        Your Business
+      </h1>
+
+      <div class="hero-typing-wrapper" aria-live="polite">
+        <span>Websites &nbsp;</span>
+        <span id="typed-text"></span><span class="cursor-blink" aria-hidden="true"></span>
+      </div>
+
+      <p class="hero-desc">
+        Low Cost, High Quality Websites — crafted for restaurants, food stalls, and small businesses that want to stand out without overspending.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="https://wa.me/918531079952?text=Hi%20NEXORA%2C%20I%20want%20a%20website%20for%20my%20business"
+           target="_blank" rel="noopener noreferrer"
+           class="btn-primary" data-ocid="hero-cta-whatsapp">
+          💬 Get Your Website
+        </a>
+        <a href="#projects" class="btn-outline" data-ocid="hero-cta-projects">
+          View Our Work
+        </a>
+      </div>
+
+      <p class="hero-trust" aria-label="Trust indicators">
+        ⭐ 50+ Happy Clients &nbsp;·&nbsp; ⚡ Delivered in 3–14 Days &nbsp;·&nbsp; 💎 Starting ₹1,999
+      </p>
+    </div>
+
+    <div class="scroll-indicator" aria-hidden="true">
+      <div class="scroll-mouse"><div class="scroll-wheel"></div></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- Gold wave divider -->
+  <div class="wave-divider" aria-hidden="true">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,30 C240,60 480,0 720,30 C960,60 1200,0 1440,30 L1440,60 L0,60 Z" fill="#060606" />
+      <path d="M0,40 C360,10 720,55 1080,20 C1260,5 1380,35 1440,30 L1440,60 L0,60 Z" fill="rgba(255,215,0,0.025)" />
+    </svg>
+  </div>
+
+  <!-- ============================================================
+       SERVICES SECTION
+  ============================================================ -->
+  <div class="section-wrapper alt">
+    <section id="services" aria-label="Our Services">
+      <div class="section-header">
+        <div class="section-tag reveal">Our Services</div>
+        <h2 class="section-title reveal reveal-delay-1">
+          What We Do Best
+          <span class="gold-line"></span>
+        </h2>
+        <p class="section-subtitle reveal reveal-delay-2">
+          Everything your business needs to dominate online — designed beautifully, priced fairly.
+        </p>
+      </div>
+
+      <div class="services-grid">
+        <div class="service-card reveal">
+          <span class="service-icon">🌐</span>
+          <h3 class="service-title">Website Design</h3>
+          <p class="service-desc">Modern, blazing-fast websites that wow your visitors and turn every click into a paying customer.</p>
+        </div>
+        <div class="service-card reveal reveal-delay-1">
+          <span class="service-icon">🍽️</span>
+          <h3 class="service-title">Restaurant Websites</h3>
+          <p class="service-desc">Stunning menus, online reservations, photo galleries, and branding for restaurants and cafés.</p>
+        </div>
+        <div class="service-card reveal reveal-delay-2">
+          <span class="service-icon">🛒</span>
+          <h3 class="service-title">Food Stall Websites</h3>
+          <p class="service-desc">Affordable, eye-catching sites for street food, food trucks, and small food businesses of any size.</p>
+        </div>
+        <div class="service-card reveal reveal-delay-3">
+          <span class="service-icon">📸</span>
+          <h3 class="service-title">Photo Editing</h3>
+          <p class="service-desc">Professional retouching, colour correction, and product photo enhancement for all media.</p>
+        </div>
+        <div class="service-card reveal reveal-delay-4">
+          <span class="service-icon">✍️</span>
+          <h3 class="service-title">Content Writing</h3>
+          <p class="service-desc">Compelling copy that tells your story, ranks well on Google, and converts browsers into buyers.</p>
+        </div>
+        <div class="service-card reveal reveal-delay-5">
+          <span class="service-icon">🎨</span>
+          <h3 class="service-title">Color Grading</h3>
+          <p class="service-desc">Cinematic colour grading for photos and videos that elevates your brand's visual identity.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Reverse wave -->
+  <div class="wave-divider" aria-hidden="true" style="transform:scaleY(-1);">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,30 C240,60 480,0 720,30 C960,60 1200,0 1440,30 L1440,60 L0,60 Z" fill="#000000" />
+    </svg>
+  </div>
+
+  <!-- ============================================================
+       PROJECTS SECTION
+  ============================================================ -->
+  <div class="section-wrapper">
+    <section id="projects" aria-label="Our Projects">
+      <div class="section-header">
+        <div class="section-tag reveal">Our Work</div>
+        <h2 class="section-title reveal reveal-delay-1">
+          Recent Projects
+          <span class="gold-line"></span>
+        </h2>
+        <p class="section-subtitle reveal reveal-delay-2">Real websites we've built for real businesses — hover to see the magic.</p>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="filter-tabs reveal" role="tablist" aria-label="Project category filter">
+        <button class="filter-tab active" data-filter="all" role="tab" aria-selected="true" data-ocid="filter-all">All</button>
+        <button class="filter-tab" data-filter="restaurant" role="tab" aria-selected="false" data-ocid="filter-restaurant">Restaurant</button>
+        <button class="filter-tab" data-filter="food-stall" role="tab" aria-selected="false" data-ocid="filter-food-stall">Food Stall</button>
+        <button class="filter-tab" data-filter="small-business" role="tab" aria-selected="false" data-ocid="filter-small-business">Small Business</button>
+      </div>
+
+      <div class="projects-grid" id="projects-grid">
+
+        <article class="project-card reveal" data-category="restaurant">
+          <div class="project-image">
+            <div class="project-image-bg" style="background: linear-gradient(135deg, #220a0a 0%, #7a1f1f 45%, #c0302a 100%);"></div>
+            <div class="project-overlay">
+              <a href="https://wa.me/918531079952?text=Hi%20NEXORA%2C%20I%20want%20a%20website%20like%20Spice%20Garden"
+                 target="_blank" rel="noopener noreferrer" class="btn-primary" style="font-size:0.83rem; padding:0.6rem 1.4rem;">
+                I Want This →
+              </a>
+            </div>
+          </div>
+          <div class="project-body">
+            <span class="project-category">Restaurant</span>
+            <h3 class="project-title">Spice Garden Restaurant</h3>
+            <p class="project-desc">Full menu website with reservation system and curated photo gallery</p>
+          </div>
+        </article>
+
+        <article class="project-card reveal reveal-delay-1" data-category="food-stall">
+          <div class="project-image">
+            <div class="project-image-bg" style="background: linear-gradient(135deg, #071f07 0%, #1a5c1a 45%, #28a745 100%);"></div>
+            <div class="project-overlay">
+              <a href="https://wa.me/918531079952?text=Hi%20NEXORA%2C%20I%20want%20a%20website%20like%20Street%20Bites"
+                 target="_blank" rel="noopener noreferrer" class="btn-primary" style="font-size:0.83rem; padding:0.6rem 1.4rem;">
+                I Want This →
+              </a>
+            </div>
+          </div>
+          <div class="project-body">
+            <span class="project-category">Food Stall</span>
+            <h3 class="project-title">Street Bites Food Truck</h3>
+            <p class="project-desc">Mobile-first site with daily menu updates and live location map</p>
+          </div>
+        </article>
+
+        <article class="project-card reveal reveal-delay-2" data-category="food-stall">
+          <div class="project-image">
+            <div class="project-image-bg" style="background: linear-gradient(135deg, #221507 0%, #7d5520 45%, #d4a017 100%);"></div>
+            <div class="project-overlay">
+              <a href="https://wa.me/918531079952?text=Hi%20NEXORA%2C%20I%20want%20a%20website%20like%20The%20Bakery%20Corner"
+                 target="_blank" rel="noopener noreferrer" class="btn-primary" style="font-size:0.83rem; padding:0.6rem 1.4rem;">
+                I Want This →
+              </a>
+            </div>
+          </div>
+          <div class="project-body">
+            <span class="project-category">Food Stall</span>
+            <h3 class="project-title">The Bakery Corner</h3>
+            <p class="project-desc">Sweet bakery website with product catalog and WhatsApp order form</p>
+          </div>
+        </article>
+
+        <article class="project-card reveal reveal-delay-3" data-category="small-business">
+          <div class="project-image">
+            <div class="project-image-bg" style="background: linear-gradient(135deg, #090920 0%, #1f1f78 45%, #6c3483 100%);"></div>
+            <div class="project-overlay">
+              <a href="https://wa.me/918531079952?text=Hi%20NEXORA%2C%20I%20want%20a%20website%20like%20Luxe%20Boutique"
+                 target="_blank" rel="noopener noreferrer" class="btn-primary" style="font-size:0.83rem; padding:0.6rem 1.4rem;">
+                I Want This →
+              </a>
+            </div>
+          </div>
+          <div class="project-body">
+            <span class="project-category">Small Business</span>
+            <h3 class="project-title">Luxe Boutique Store</h3>
+            <p class="project-desc">E-commerce ready boutique with product showcase and cart</p>
+          </div>
+        </article>
+
+        <article class="project-card reveal reveal-delay-4" data-category="restaurant">
+          <div class="project-image">
+            <div class="project-image-bg" style="background: linear-gradient(135deg, #1a0800 0%, #6b2600 45%, #e67e22 100%);"></div>
+            <div class="project-overlay">
+              <a href="https://wa.me/918531079952?text=Hi%20NEXORA%2C%20I%20want%20a%20website%20like%20Raj%27s%20Dhaba"
+                 target="_blank" rel="noopener noreferrer" class="btn-primary" style="font-size:0.83rem; padding:0.6rem 1.4rem;">
+                I Want This →
+              </a>
+            </div>
+          </div>
+          <div class="project-body">
+            <span class="project-category">Restaurant</span>
+            <h3 class="project-title">Raj's Dhaba</h3>
+            <p class="project-desc">Traditional restaurant site with digital menu and WhatsApp ordering</p>
+          </div>
+        </article>
+
+        <article class="project-card reveal reveal-delay-5" data-category="small-business">
+          <div class="project-image">
+            <div class="project-image-bg" style="background: linear-gradient(135deg, #06111f 0%, #0d4f7c 45%, #2980b9 100%);"></div>
+            <div class="project-overlay">
+              <a href="https://wa.me/918531079952?text=Hi%20NEXORA%2C%20I%20want%20a%20website%20like%20TechFix"
+                 target="_blank" rel="noopener noreferrer" class="btn-primary" style="font-size:0.83rem; padding:0.6rem 1.4rem;">
+                I Want This →
+              </a>
+            </div>
+          </div>
+          <div class="project-body">
+            <span class="project-category">Small Business</span>
+            <h3 class="project-title">TechFix Solutions</h3>
+            <p class="project-desc">Professional services site with online booking and enquiry form</p>
+          </div>
+        </article>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- Wave -->
+  <div class="wave-divider" aria-hidden="true">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,20 C360,55 720,5 1080,40 C1260,55 1380,20 1440,20 L1440,60 L0,60 Z" fill="#060606" />
+    </svg>
+  </div>
+
+  <!-- ============================================================
+       PRICING SECTION
+  ============================================================ -->
+  <div class="section-wrapper alt">
+    <section id="pricing" aria-label="Pricing">
+      <div class="section-header">
+        <div class="section-tag reveal">Pricing</div>
+        <h2 class="section-title reveal reveal-delay-1">
+          Transparent Pricing
+          <span class="gold-line"></span>
+        </h2>
+        <p class="section-subtitle reveal reveal-delay-2">No hidden fees. No surprises. Just fair pricing for exceptional work.</p>
+      </div>
+
+      <div class="pricing-grid">
+
+        <div class="pricing-card reveal">
+          <h3 class="pricing-name">Starter</h3>
+          <div class="pricing-price">₹1,999</div>
+          <ul class="pricing-features">
+            <li>1-page website</li>
+            <li>Mobile responsive</li>
+            <li>WhatsApp button</li>
+            <li>Google Maps embed</li>
+            <li>3 revisions</li>
+            <li>Delivery in 3 days</li>
+          </ul>
+          <a href="https://wa.me/918531079952?text=Hi%20NEXORA%2C%20I%27m%20interested%20in%20the%20Starter%20package%20for%20%E2%82%B91%2C999"
+             target="_blank" rel="noopener noreferrer"
+             class="btn-outline" style="width:100%; justify-content:center;" data-ocid="pricing-starter-cta">
+            Get Started
+          </a>
+        </div>
+
+        <div class="pricing-card featured reveal reveal-delay-1">
+          <div class="pricing-badge">Most Popular</div>
+          <h3 class="pricing-name">Professional</h3>
+          <div class="pricing-price">₹3,999</div>
+          <ul class="pricing-features">
+            <li>Up to 5 pages</li>
+            <li>Mobile responsive</li>
+            <li>Contact form</li>
+            <li>SEO basics</li>
+            <li>Photo gallery</li>
+            <li>5 revisions</li>
+            <li>Delivery in 7 days</li>
+          </ul>
+          <a href="https://wa.me/918531079952?text=Hi%20NEXORA%2C%20I%27m%20interested%20in%20the%20Professional%20package%20for%20%E2%82%B93%2C999"
+             target="_blank" rel="noopener noreferrer"
+             class="btn-primary" style="width:100%; justify-content:center;" data-ocid="pricing-pro-cta">
+            Get Started
+          </a>
+        </div>
+
+        <div class="pricing-card reveal reveal-delay-2">
+          <h3 class="pricing-name">Premium</h3>
+          <div class="pricing-price">₹6,999</div>
+          <ul class="pricing-features">
+            <li>Up to 10 pages</li>
+            <li>Advanced animations</li>
+            <li>Photo editing included</li>
+            <li>Content writing</li>
+            <li>Online enquiry system</li>
+            <li>Unlimited revisions</li>
+            <li>Delivery in 14 days</li>
+          </ul>
+          <a href="https://wa.me/918531079952?text=Hi%20NEXORA%2C%20I%27m%20interested%20in%20the%20Premium%20package%20for%20%E2%82%B96%2C999"
+             target="_blank" rel="noopener noreferrer"
+             class="btn-outline" style="width:100%; justify-content:center;" data-ocid="pricing-premium-cta">
+            Get Started
+          </a>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- Wave -->
+  <div class="wave-divider" aria-hidden="true" style="transform:scaleY(-1);">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,30 C240,60 480,0 720,30 C960,60 1200,0 1440,30 L1440,60 L0,60 Z" fill="#000000" />
+    </svg>
+  </div>
+
+  <!-- ============================================================
+       ABOUT SECTION
+  ============================================================ -->
+  <div class="section-wrapper">
+    <section id="about" aria-label="About Me">
+      <div class="about-grid">
+
+        <!-- Left: Bio + Skills -->
+        <div>
+          <div class="section-tag reveal">About Me</div>
+          <h2 class="section-title reveal reveal-delay-1">
+            Hi, I'm Ruthish 👋
+            <span class="gold-line"></span>
+          </h2>
+          <p class="about-bio reveal reveal-delay-2">
+            I'm a passionate web developer specialising in premium websites for small businesses. With deep expertise in modern web technologies, I help restaurants, food stalls, and local businesses establish a powerful online presence — without the agency price tag.
+          </p>
+
+          <p class="skills-label reveal reveal-delay-3">Technical Skills</p>
+
+          <div id="skills-container">
+            <div class="skill-item reveal reveal-delay-3">
+              <div class="skill-header"><span>HTML / CSS</span><span>92%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill" data-width="92"></div></div>
+            </div>
+            <div class="skill-item reveal reveal-delay-4">
+              <div class="skill-header"><span>JavaScript</span><span>85%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill" data-width="85"></div></div>
+            </div>
+            <div class="skill-item reveal reveal-delay-5">
+              <div class="skill-header"><span>UI / UX Design</span><span>88%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill" data-width="88"></div></div>
+            </div>
+            <div class="skill-item reveal">
+              <div class="skill-header"><span>Java</span><span>72%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill" data-width="72"></div></div>
+            </div>
+            <div class="skill-item reveal reveal-delay-1">
+              <div class="skill-header"><span>MySQL</span><span>78%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill" data-width="78"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Stats -->
+        <div>
+          <div class="stats-grid">
+            <div class="stat-card reveal">
+              <div class="stat-number" data-target="50">0</div>
+              <div class="stat-label">Projects Completed</div>
+            </div>
+            <div class="stat-card reveal reveal-delay-1">
+              <div class="stat-number" data-target="2">0</div>
+              <div class="stat-label">Years Experience</div>
+            </div>
+            <div class="stat-card reveal reveal-delay-2">
+              <div class="stat-number" data-target="100">0</div>
+              <div class="stat-label">Client Satisfaction</div>
+            </div>
+            <div class="stat-card reveal reveal-delay-3">
+              <div class="stat-number">24/7</div>
+              <div class="stat-label">Support Available</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- Wave -->
+  <div class="wave-divider" aria-hidden="true">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,20 C360,55 720,5 1080,40 C1260,55 1380,20 1440,20 L1440,60 L0,60 Z" fill="#060606" />
+    </svg>
+  </div>
+
+  <!-- ============================================================
+       WHY CHOOSE ME SECTION
+  ============================================================ -->
+  <div class="section-wrapper alt">
+    <section id="why" aria-label="Why Choose NEXORA">
+      <div class="section-header">
+        <div class="section-tag reveal">Why NEXORA?</div>
+        <h2 class="section-title reveal reveal-delay-1">
+          Why Choose NEXORA?
+          <span class="gold-line"></span>
+        </h2>
+        <p class="section-subtitle reveal reveal-delay-2">We're not just another agency. We genuinely care about your business growth.</p>
+      </div>
+
+      <div class="why-grid">
+        <div class="why-card reveal">
+          <span class="why-icon">💰</span>
+          <h3 class="why-title">Affordable Pricing</h3>
+          <p class="why-desc">Premium quality at prices that won't break the bank. Every rupee you spend delivers real value.</p>
+        </div>
+        <div class="why-card reveal reveal-delay-1">
+          <span class="why-icon">⚡</span>
+          <h3 class="why-title">Fast Delivery</h3>
+          <p class="why-desc">Your website delivered in 3–14 days, not months. Speed without ever compromising quality.</p>
+        </div>
+        <div class="why-card reveal reveal-delay-2">
+          <span class="why-icon">📱</span>
+          <h3 class="why-title">Mobile-First Design</h3>
+          <p class="why-desc">Every site built for mobile first — your customers browse on phones, so we design for phones.</p>
+        </div>
+        <div class="why-card reveal reveal-delay-3">
+          <span class="why-icon">✨</span>
+          <h3 class="why-title">Modern UI/UX</h3>
+          <p class="why-desc">Cutting-edge design with smooth animations that make your brand look credible and premium.</p>
+        </div>
+        <div class="why-card reveal reveal-delay-4">
+          <span class="why-icon">🤝</span>
+          <h3 class="why-title">Personal Support</h3>
+          <p class="why-desc">Direct communication, quick replies on WhatsApp, and dedicated attention every step of the way.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Wave -->
+  <div class="wave-divider" aria-hidden="true" style="transform:scaleY(-1);">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,30 C240,60 480,0 720,30 C960,60 1200,0 1440,30 L1440,60 L0,60 Z" fill="#000000" />
+    </svg>
+  </div>
+
+  <!-- ============================================================
+       CONTACT SECTION
+  ============================================================ -->
+  <div class="section-wrapper">
+    <section id="contact" aria-label="Contact">
+      <div class="section-header">
+        <div class="section-tag reveal">Contact</div>
+        <h2 class="section-title reveal reveal-delay-1">
+          Let's Build Something Amazing
+          <span class="gold-line"></span>
+        </h2>
+        <p class="section-subtitle reveal reveal-delay-2">Ready to take your business online? Drop a message and let's get started today.</p>
+      </div>
+
+      <div class="contact-grid">
+
+        <!-- Left: Contact Info -->
+        <div class="reveal">
+          <p class="contact-info-label">Reach Out Directly</p>
+
+          <a href="tel:+918531079952" class="contact-item" data-ocid="contact-phone">
+            <span class="contact-item-icon">📞</span>
+            <div class="contact-item-text">
+              <div class="contact-item-label">Phone</div>
+              <div class="contact-item-value">+91 85310 79952</div>
+            </div>
+          </a>
+
+          <a href="https://wa.me/918531079952" target="_blank" rel="noopener noreferrer" class="contact-item" data-ocid="contact-whatsapp">
+            <span class="contact-item-icon">💬</span>
+            <div class="contact-item-text">
+              <div class="contact-item-label">WhatsApp</div>
+              <div class="contact-item-value">Chat on WhatsApp</div>
+            </div>
+          </a>
+
+          <a href="https://instagram.com/_nexora____" target="_blank" rel="noopener noreferrer" class="contact-item" data-ocid="contact-instagram">
+            <span class="contact-item-icon">📸</span>
+            <div class="contact-item-text">
+              <div class="contact-item-label">Instagram</div>
+              <div class="contact-item-value">@_nexora____</div>
+            </div>
+          </a>
+
+          <a href="https://www.linkedin.com/in/ruthish" target="_blank" rel="noopener noreferrer" class="contact-item" data-ocid="contact-linkedin">
+            <span class="contact-item-icon">💼</span>
+            <div class="contact-item-text">
+              <div class="contact-item-label">LinkedIn</div>
+              <div class="contact-item-value">linkedin.com/in/ruthish</div>
+            </div>
+          </a>
+        </div>
+
+        <!-- Right: Contact Form -->
+        <div class="reveal reveal-delay-2">
+          <div class="contact-form">
+            <h3 class="form-title">Send a Message 📩</h3>
+
+            <div id="form-fields">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="f-name">Your Name *</label>
+                  <input type="text" id="f-name" class="form-control" placeholder="Full name" data-ocid="form-name" autocomplete="name" />
+                  <div class="field-error" id="err-name">Please enter your name.</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="f-email">Email Address *</label>
+                  <input type="email" id="f-email" class="form-control" placeholder="your@email.com" data-ocid="form-email" autocomplete="email" />
+                  <div class="field-error" id="err-email">Please enter a valid email.</div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="f-phone">Phone Number</label>
+                  <input type="tel" id="f-phone" class="form-control" placeholder="+91 XXXXX XXXXX" data-ocid="form-phone" autocomplete="tel" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="f-service">Service Needed *</label>
+                  <select id="f-service" class="form-control" data-ocid="form-service">
+                    <option value="">Select a service...</option>
+                    <option value="Website Design">Website Design</option>
+                    <option value="Restaurant Website">Restaurant Website</option>
+                    <option value="Food Stall Website">Food Stall Website</option>
+                    <option value="Photo Editing">Photo Editing</option>
+                    <option value="Content Writing">Content Writing</option>
+                    <option value="Color Grading">Color Grading</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <div class="field-error" id="err-service">Please select a service.</div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="f-message">Your Message *</label>
+                <textarea id="f-message" class="form-control" placeholder="Tell me about your project, business, and budget..." data-ocid="form-message"></textarea>
+                <div class="field-error" id="err-message">Please write a message.</div>
+              </div>
+
+              <button type="button" id="form-submit" class="btn-primary" style="width:100%; justify-content:center; font-size:1rem;" data-ocid="form-submit">
+                💬 Send via WhatsApp
+              </button>
+            </div>
+
+            <!-- Success message -->
+            <div class="form-success" id="form-success">
+              <div class="form-success-icon">🎉</div>
+              <div class="form-success-msg">Opening WhatsApp!</div>
+              <div class="form-success-sub">Your message is pre-filled. Just tap Send to connect with NEXORA.</div>
+              <button type="button" class="btn-outline" style="margin-top:1.4rem;" onclick="resetForm()">Send Another Message</button>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer id="footer" aria-label="Footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div>
+          <div class="footer-logo">NEXORA</div>
+          <p class="footer-tagline">Low Cost, High Quality Websites for Every Business</p>
+          <div class="footer-socials">
+            <a href="https://instagram.com/_nexora____" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Instagram">📸</a>
+            <a href="https://www.linkedin.com/in/ruthish" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="LinkedIn">💼</a>
+            <a href="https://wa.me/918531079952" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="WhatsApp">💬</a>
+            <a href="tel:+918531079952" class="social-btn" aria-label="Phone">📞</a>
+          </div>
+        </div>
+
+        <div>
+          <p class="footer-col-title">Quick Links</p>
+          <nav class="footer-links" aria-label="Footer navigation">
+            <a href="#hero">Home</a>
+            <a href="#services">Services</a>
+            <a href="#projects">Portfolio</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+          </nav>
+        </div>
+
+        <div>
+          <p class="footer-col-title">Services</p>
+          <nav class="footer-links" aria-label="Services navigation">
+            <a href="#services">Website Design</a>
+            <a href="#services">Restaurant Sites</a>
+            <a href="#services">Food Stall Sites</a>
+            <a href="#services">Photo Editing</a>
+            <a href="#services">Content Writing</a>
+          </nav>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2025 NEXORA. All rights reserved.</p>
+        <p class="footer-made">Made with ❤️ for small businesses everywhere</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       BACK TO TOP
+  ============================================================ -->
+  <button id="back-to-top" aria-label="Back to top">▲</button>
+
+  <!-- ============================================================
+       JAVASCRIPT — Vanilla JS only, zero dependencies
+  ============================================================ -->
+  <script>
+    /* ============================================================
+       PAGE LOADER
+    ============================================================ */
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        document.getElementById('loader').classList.add('hidden');
+      }, 2600);
+    });
+
+    /* ============================================================
+       SCROLL PROGRESS BAR
+    ============================================================ */
+    window.addEventListener('scroll', function () {
+      var bar = document.getElementById('scroll-progress');
+      var scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+      var scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      bar.style.width = scrollHeight > 0 ? ((scrollTop / scrollHeight) * 100) + '%' : '0%';
+    }, { passive: true });
+
+    /* ============================================================
+       NAVBAR — iOS-style: darken + hide-on-scroll-down / show-on-scroll-up
+    ============================================================ */
+    (function () {
+      var navbar = document.getElementById('navbar');
+      var lastScrollY = 0;
+      var ticking = false;
+
+      window.addEventListener('scroll', function () {
+        if (!ticking) {
+          requestAnimationFrame(function () {
+            var currentY = window.scrollY;
+
+            // Darken on scroll
+            if (currentY > 60) {
+              navbar.classList.add('scrolled');
+            } else {
+              navbar.classList.remove('scrolled');
+            }
+
+            // Hide on scroll down, show on scroll up (iOS-style)
+            if (currentY > lastScrollY + 8 && currentY > 140) {
+              navbar.classList.add('hidden-nav');
+            } else if (currentY < lastScrollY - 8 || currentY < 80) {
+              navbar.classList.remove('hidden-nav');
+            }
+
+            lastScrollY = currentY;
+            ticking = false;
+          });
+          ticking = true;
+        }
+      }, { passive: true });
+    })();
+
+    /* ============================================================
+       MOBILE HAMBURGER MENU
+    ============================================================ */
+    (function () {
+      var hamburger = document.getElementById('hamburger');
+      var mobileMenu = document.getElementById('mobile-menu');
+
+      hamburger.addEventListener('click', function () {
+        var isOpen = hamburger.classList.toggle('open');
+        mobileMenu.classList.toggle('open');
+        hamburger.setAttribute('aria-expanded', isOpen.toString());
+      });
+
+      mobileMenu.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          hamburger.classList.remove('open');
+          mobileMenu.classList.remove('open');
+          hamburger.setAttribute('aria-expanded', 'false');
+        });
+      });
+    })();
+
+    /* ============================================================
+       SMOOTH SCROLL — spring-like snap to section
+    ============================================================ */
+    document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+      anchor.addEventListener('click', function (e) {
+        var targetId = anchor.getAttribute('href');
+        if (targetId === '#') return;
+        var target = document.querySelector(targetId);
+        if (target) {
+          e.preventDefault();
+          var offset = 74;
+          var targetTop = target.getBoundingClientRect().top + window.pageYOffset - offset;
+          window.scrollTo({ top: targetTop, behavior: 'smooth' });
+        }
+      });
+    });
+
+    /* ============================================================
+       BACK TO TOP BUTTON
+    ============================================================ */
+    (function () {
+      var backToTop = document.getElementById('back-to-top');
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > 500) {
+          backToTop.classList.add('visible');
+        } else {
+          backToTop.classList.remove('visible');
+        }
+      }, { passive: true });
+      backToTop.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    })();
+
+    /* ============================================================
+       HERO CANVAS — Water-like Particle System + Ripple
+       Particles drift upward with subtle wave motion.
+       Water ripples radiate from canvas clicks.
+    ============================================================ */
+    (function () {
+      var canvas = document.getElementById('hero-canvas');
+      var ctx = canvas.getContext('2d');
+
+      function resize() {
+        canvas.width  = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      /* --- Particles --- */
+      var PCOUNT = 90;
+      var particles = [];
+      var time = 0;
+
+      function rnd(a, b) { return a + Math.random() * (b - a); }
+
+      function mkParticle() {
+        return {
+          x:    rnd(0, canvas.width),
+          y:    rnd(0, canvas.height),
+          r:    rnd(0.8, 3.2),
+          vx:   rnd(-0.25, 0.25),
+          vy:   rnd(-0.7, -0.12),
+          alpha: rnd(0.1, 0.65),
+          wave: rnd(0, Math.PI * 2),    // phase for sinusoidal drift
+          waveAmp: rnd(0.3, 0.9),       // lateral sway amplitude
+          waveFreq: rnd(0.008, 0.022)   // sway speed
+        };
+      }
+
+      for (var i = 0; i < PCOUNT; i++) particles.push(mkParticle());
+
+      /* --- Ripples --- */
+      var ripples = [];
+
+      function addRipple(x, y) {
+        ripples.push({ x: x, y: y, r: 2, maxR: 160, alpha: 0.55, speed: 3.5 });
+        ripples.push({ x: x, y: y, r: 2, maxR: 90, alpha: 0.35, speed: 2.2, delay: 8 });
+      }
+
+      canvas.addEventListener('click', function (e) {
+        var rect = canvas.getBoundingClientRect();
+        addRipple(e.clientX - rect.left, e.clientY - rect.top);
+      });
+
+      /* --- Radial glow background --- */
+      function drawBg() {
+        var cx = canvas.width / 2, cy = canvas.height / 2;
+        var grad = ctx.createRadialGradient(cx, cy * 0.85, 0, cx, cy, Math.max(canvas.width, canvas.height) * 0.65);
+        grad.addColorStop(0, 'rgba(255,215,0,0.055)');
+        grad.addColorStop(0.5, 'rgba(201,162,39,0.018)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      /* --- Animate --- */
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawBg();
+        time++;
+
+        /* Particles */
+        for (var i = 0; i < particles.length; i++) {
+          var p = particles[i];
+          // Sinusoidal lateral sway (water drift feel)
+          p.wave += p.waveFreq;
+          p.x += p.vx + Math.sin(p.wave) * p.waveAmp;
+          p.y += p.vy;
+
+          // Fade in from bottom, fade out near top
+          var normY = p.y / canvas.height;
+          var edgeFade = Math.min(normY * 4, (1 - normY) * 4, 1);
+          var a = p.alpha * edgeFade;
+
+          if (p.y < -12 || p.x < -20 || p.x > canvas.width + 20) {
+            particles[i] = mkParticle();
+            particles[i].y = canvas.height + rnd(0, 30);
+            particles[i].x = rnd(0, canvas.width);
+            continue;
+          }
+
+          // Gold sparkle: occasionally larger and brighter
+          var isSparkle = p.r > 2.6 && (time % 90 < 3);
+          if (isSparkle) {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * 1.8, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,240,120,' + Math.min(a * 1.5, 0.9) + ')';
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,215,0,' + Math.max(0, Math.min(a, 0.8)) + ')';
+          ctx.fill();
+        }
+
+        /* Ripples */
+        for (var j = ripples.length - 1; j >= 0; j--) {
+          var rp = ripples[j];
+          if (rp.delay && rp.delay > 0) { rp.delay--; continue; }
+          rp.r += rp.speed;
+          rp.alpha *= 0.94;
+          if (rp.alpha < 0.015 || rp.r > rp.maxR) { ripples.splice(j, 1); continue; }
+
+          // Outer ring
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255,215,0,' + rp.alpha + ')';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          // Inner concentric ring (water ripple feel)
+          if (rp.r > 20) {
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y, rp.r * 0.55, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255,220,80,' + (rp.alpha * 0.45) + ')';
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
+
+        requestAnimationFrame(frame);
+      }
+      frame();
+    })();
+
+    /* ============================================================
+       GLOBAL LIQUID CLICK RIPPLE — fires on every page click
+    ============================================================ */
+    (function () {
+      var canvas = document.getElementById('ripple-canvas');
+      var ctx = canvas.getContext('2d');
+      var ripples = [];
+
+      function resize() {
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      document.addEventListener('click', function (e) {
+        // Skip if inside hero (hero-canvas handles those)
+        var hero = document.getElementById('hero');
+        var hr = hero.getBoundingClientRect();
+        if (e.clientY >= hr.top && e.clientY <= hr.bottom &&
+            e.clientX >= hr.left && e.clientX <= hr.right) return;
+
+        var rings = [
+          { r: 2, maxR: 80, alpha: 0.38, speed: 4 },
+          { r: 2, maxR: 55, alpha: 0.22, speed: 2.8, delay: 6 },
+          { r: 2, maxR: 35, alpha: 0.15, speed: 2,   delay: 12 }
+        ];
+        rings.forEach(function (ring) {
+          ripples.push({ x: e.clientX, y: e.clientY, r: ring.r, maxR: ring.maxR, alpha: ring.alpha, speed: ring.speed, delay: ring.delay || 0 });
+        });
+      });
+
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (var i = ripples.length - 1; i >= 0; i--) {
+          var rp = ripples[i];
+          if (rp.delay > 0) { rp.delay--; continue; }
+          rp.r += rp.speed;
+          rp.alpha *= 0.92;
+          if (rp.alpha < 0.01 || rp.r > rp.maxR) { ripples.splice(i, 1); continue; }
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255,215,0,' + rp.alpha + ')';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+        requestAnimationFrame(frame);
+      }
+      frame();
+    })();
+
+    /* ============================================================
+       TYPING ANIMATION — Hero
+    ============================================================ */
+    (function () {
+      var phrases = [
+        'for Food Stalls',
+        'for Restaurants',
+        'for Small Businesses',
+        'for Startups',
+        'That Convert Visitors',
+        'That Look Premium'
+      ];
+      var el = document.getElementById('typed-text');
+      var idx = 0, charIdx = 0, deleting = false;
+
+      function type() {
+        var phrase = phrases[idx];
+        if (deleting) {
+          el.textContent = phrase.substring(0, charIdx - 1);
+          charIdx--;
+        } else {
+          el.textContent = phrase.substring(0, charIdx + 1);
+          charIdx++;
+        }
+
+        var delay = deleting ? 48 : 85;
+
+        if (!deleting && charIdx === phrase.length) {
+          delay = 2000;
+          deleting = true;
+        } else if (deleting && charIdx === 0) {
+          deleting = false;
+          idx = (idx + 1) % phrases.length;
+          delay = 380;
+        }
+
+        setTimeout(type, delay);
+      }
+
+      setTimeout(type, 1400);
+    })();
+
+    /* ============================================================
+       SCROLL REVEAL — IntersectionObserver with spring entrance
+    ============================================================ */
+    (function () {
+      var els = document.querySelectorAll('.reveal');
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -36px 0px' });
+      els.forEach(function (el) { io.observe(el); });
+    })();
+
+    /* ============================================================
+       SKILL BAR ANIMATION — spring fill on scroll
+    ============================================================ */
+    (function () {
+      var bars = document.querySelectorAll('.skill-bar-fill');
+      var done = false;
+      var section = document.getElementById('about');
+      if (!section) return;
+      var io = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting && !done) {
+          done = true;
+          bars.forEach(function (bar, i) {
+            var w = bar.getAttribute('data-width');
+            setTimeout(function () { bar.style.width = w + '%'; }, 280 + i * 80);
+          });
+        }
+      }, { threshold: 0.25 });
+      io.observe(section);
+    })();
+
+    /* ============================================================
+       COUNTER ANIMATION — smooth ramp-up
+    ============================================================ */
+    (function () {
+      var counters = document.querySelectorAll('.stat-number[data-target]');
+      var done = false;
+      var section = document.getElementById('about');
+      if (!section) return;
+      var io = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting && !done) {
+          done = true;
+          counters.forEach(function (counter) {
+            var target = parseInt(counter.getAttribute('data-target'), 10);
+            var suffix = target === 100 ? '%' : '+';
+            var current = 0;
+            var duration = 1800;
+            var start = null;
+
+            function tick(timestamp) {
+              if (!start) start = timestamp;
+              var progress = Math.min((timestamp - start) / duration, 1);
+              // Ease-out quad
+              var eased = 1 - Math.pow(1 - progress, 3);
+              current = Math.floor(eased * target);
+              counter.textContent = current + suffix;
+              if (progress < 1) requestAnimationFrame(tick);
+              else counter.textContent = target + suffix;
+            }
+            requestAnimationFrame(tick);
+          });
+        }
+      }, { threshold: 0.3 });
+      io.observe(section);
+    })();
+
+    /* ============================================================
+       SERVICE CARD 3D TILT EFFECT — iOS-quality
+    ============================================================ */
+    (function () {
+      var cards = document.querySelectorAll('.service-card');
+      var MAX_TILT = 8; // degrees
+
+      cards.forEach(function (card) {
+        card.addEventListener('mousemove', function (e) {
+          var rect = card.getBoundingClientRect();
+          var cx = rect.left + rect.width  / 2;
+          var cy = rect.top  + rect.height / 2;
+          var dx = (e.clientX - cx) / (rect.width  / 2); // -1 to 1
+          var dy = (e.clientY - cy) / (rect.height / 2);
+          var rotY =  dx * MAX_TILT;
+          var rotX = -dy * MAX_TILT;
+          card.style.transform = 'perspective(900px) rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg) translateY(-10px) scale(1.01)';
+          card.style.transition = 'transform 0.08s linear';
+        });
+
+        card.addEventListener('mouseleave', function () {
+          card.style.transform = '';
+          card.style.transition = 'transform 0.5s cubic-bezier(0.34,1.2,0.64,1)';
+        });
+      });
+    })();
+
+    /* ============================================================
+       PROJECT FILTER TABS
+    ============================================================ */
+    (function () {
+      var tabs  = document.querySelectorAll('.filter-tab');
+      var cards = document.querySelectorAll('.project-card');
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          tabs.forEach(function (t) { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+          tab.classList.add('active');
+          tab.setAttribute('aria-selected', 'true');
+
+          var filter = tab.getAttribute('data-filter');
+          cards.forEach(function (card) {
+            var match = filter === 'all' || card.getAttribute('data-category') === filter;
+            card.classList.toggle('hidden', !match);
+          });
+        });
+      });
+    })();
+
+    /* ============================================================
+       CONTACT FORM — Validation + WhatsApp
+    ============================================================ */
+    function resetForm() {
+      document.getElementById('form-fields').style.display = 'block';
+      document.getElementById('form-success').classList.remove('show');
+      ['f-name', 'f-email', 'f-phone', 'f-service', 'f-message'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) { el.value = ''; el.classList.remove('error'); }
+      });
+      ['err-name', 'err-email', 'err-service', 'err-message'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('show');
+      });
+    }
+
+    document.getElementById('form-submit').addEventListener('click', function () {
+      var name    = document.getElementById('f-name');
+      var email   = document.getElementById('f-email');
+      var service = document.getElementById('f-service');
+      var message = document.getElementById('f-message');
+      var valid = true;
+      var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      function setError(field, errId, hasError) {
+        field.classList.toggle('error', hasError);
+        document.getElementById(errId).classList.toggle('show', hasError);
+        if (hasError) valid = false;
+      }
+
+      setError(name,    'err-name',    !name.value.trim());
+      setError(email,   'err-email',   !emailRe.test(email.value.trim()));
+      setError(service, 'err-service', !service.value);
+      setError(message, 'err-message', !message.value.trim());
+
+      if (!valid) return;
+
+      var phone = document.getElementById('f-phone').value.trim();
+      var waMsg = 'Hi NEXORA! 👋 I want to discuss a project.' +
+        '\n\n*Name:* ' + name.value.trim() +
+        '\n*Email:* ' + email.value.trim() +
+        (phone ? '\n*Phone:* ' + phone : '') +
+        '\n*Service:* ' + service.value +
+        '\n\n*Message:*\n' + message.value.trim();
+
+      document.getElementById('form-fields').style.display = 'none';
+      document.getElementById('form-success').classList.add('show');
+      window.open('https://wa.me/918531079952?text=' + encodeURIComponent(waMsg), '_blank', 'noopener,noreferrer');
+    });
+
+  </script>
+
+</body>
+</html>

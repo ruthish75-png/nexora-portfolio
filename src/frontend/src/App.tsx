@@ -8,6 +8,7 @@ import Pricing from "./components/Pricing";
 import Projects from "./components/Projects";
 import ScrollProgress from "./components/ScrollProgress";
 import Services from "./components/Services";
+import WaveDivider from "./components/WaveDivider";
 import WhyChooseMe from "./components/WhyChooseMe";
 
 function Footer() {
@@ -76,11 +77,17 @@ export default function App() {
       <Navbar />
       <main>
         <Hero />
+        <WaveDivider intensity="medium" />
         <Services />
+        <WaveDivider intensity="subtle" flip />
         <Projects />
+        <WaveDivider intensity="medium" />
         <Pricing />
+        <WaveDivider intensity="subtle" flip />
         <About />
+        <WaveDivider intensity="medium" />
         <WhyChooseMe />
+        <WaveDivider intensity="subtle" flip />
         <Contact />
       </main>
       <Footer />

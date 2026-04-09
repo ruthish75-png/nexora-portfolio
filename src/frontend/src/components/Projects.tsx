@@ -1,6 +1,9 @@
 import { ExternalLink } from "lucide-react";
 import { useState } from "react";
-import { useScrollAnimation } from "../hooks/useScrollAnimation";
+import {
+  useScrollAnimation,
+  useStaggerAnimation,
+} from "../hooks/useScrollAnimation";
 
 type Category = "All" | "Restaurant" | "Food Stall" | "Small Business";
 
@@ -78,28 +81,25 @@ function ProjectCard({
   accentGradient,
   tag,
   icon,
-  delay,
+  staggerStyle,
   visible,
-}: Project & { delay: number; visible: boolean }) {
+}: Project & { staggerStyle: React.CSSProperties; visible: boolean }) {
   const [hovered, setHovered] = useState(false);
 
   return (
     <div
-      className={`glass-card overflow-hidden cursor-default section-animate ${visible ? "animate-in" : ""}`}
+      className={`glass-card overflow-hidden cursor-default liquid-reveal ${visible ? "is-visible" : ""}`}
       style={{
-        transitionDelay: `${delay}ms`,
-        transform: hovered ? "scale(1.03)" : "scale(1)",
-        transition: "all 0.35s cubic-bezier(0.4,0,0.2,1)",
+        ...staggerStyle,
         boxShadow: hovered
           ? "0 0 32px rgba(255,215,0,0.18), 0 16px 40px rgba(0,0,0,0.5)"
           : "0 4px 20px rgba(0,0,0,0.4)",
+        transform: hovered ? "translateY(-8px) scale(1.02)" : undefined,
+        transition:
+          "transform 0.4s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s cubic-bezier(0.34,1.56,0.64,1)",
       }}
-      onMouseEnter={() => {
-        setHovered(true);
-      }}
-      onMouseLeave={() => {
-        setHovered(false);
-      }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
       {/* Image placeholder */}
       <div
@@ -125,7 +125,7 @@ function ProjectCard({
               transform: hovered
                 ? "scale(1.2) rotate(10deg)"
                 : "scale(1) rotate(0deg)",
-              transition: "all 0.4s ease",
+              transition: "all 0.4s cubic-bezier(0.34,1.56,0.64,1)",
             }}
           />
           <span
@@ -134,7 +134,7 @@ function ProjectCard({
               transform: hovered
                 ? "scale(1.15) rotate(-5deg)"
                 : "scale(1) rotate(0deg)",
-              transition: "all 0.4s ease",
+              transition: "all 0.4s cubic-bezier(0.34,1.56,0.64,1)",
               filter: hovered
                 ? "drop-shadow(0 0 12px rgba(255,215,0,0.6))"
                 : "none",
@@ -161,11 +161,12 @@ function ProjectCard({
 
         {/* Hover overlay */}
         <div
-          className="absolute inset-0 transition-smooth"
+          className="absolute inset-0"
           style={{
             background: "rgba(0,0,0,0.4)",
             opacity: hovered ? 1 : 0,
             border: "2px solid rgba(255,215,0,0.25)",
+            transition: "opacity 0.3s cubic-bezier(0.25,0.46,0.45,0.94)",
           }}
         />
       </div>
@@ -199,6 +200,7 @@ function ProjectCard({
 
 export default function Projects() {
   const { ref, isVisible } = useScrollAnimation();
+  const { getStaggerStyle } = useStaggerAnimation(isVisible, 80, 120);
   const [activeCategory, setActiveCategory] = useState<Category>("All");
 
   const filtered =
@@ -219,7 +221,7 @@ export default function Projects() {
       <div className="max-w-6xl mx-auto">
         {/* Section header */}
         <div
-          className={`text-center mb-12 section-animate ${isVisible ? "animate-in" : ""}`}
+          className={`text-center mb-12 liquid-fade-scale ${isVisible ? "is-visible" : ""}`}
         >
           <h2
             className="font-display font-black text-4xl md:text-5xl section-title-underline"
@@ -238,8 +240,8 @@ export default function Projects() {
 
         {/* Category filter tabs */}
         <div
-          className={`flex flex-wrap justify-center gap-3 mb-12 section-animate ${isVisible ? "animate-in" : ""}`}
-          style={{ transitionDelay: "100ms" }}
+          className={`flex flex-wrap justify-center gap-3 mb-12 liquid-reveal ${isVisible ? "is-visible" : ""}`}
+          style={{ animationDelay: "100ms" }}
           data-ocid="projects-filter-tabs"
         >
           {CATEGORIES.map((cat) => {
@@ -248,13 +250,12 @@ export default function Projects() {
               <button
                 key={cat}
                 type="button"
-                onClick={() => {
-                  setActiveCategory(cat);
-                }}
+                onClick={() => setActiveCategory(cat)}
                 data-ocid={`filter-tab-${cat.toLowerCase().replace(/\s+/g, "-")}`}
-                className="font-display font-semibold text-sm tracking-wide px-6 py-2.5 rounded-full transition-smooth"
-                style={
-                  isActive
+                className="font-display font-semibold text-sm tracking-wide px-6 py-2.5 rounded-full"
+                style={{
+                  transition: "all 0.35s cubic-bezier(0.34,1.56,0.64,1)",
+                  ...(isActive
                     ? {
                         background:
                           "linear-gradient(135deg, #FFD700 0%, #C9A227 100%)",
@@ -268,8 +269,8 @@ export default function Projects() {
                         color: "rgba(255,255,255,0.65)",
                         border: "1.5px solid rgba(255,215,0,0.2)",
                         backdropFilter: "blur(8px)",
-                      }
-                }
+                      }),
+                }}
               >
                 {cat}
               </button>
@@ -283,7 +284,7 @@ export default function Projects() {
             <ProjectCard
               key={proj.title}
               {...proj}
-              delay={i * 100}
+              staggerStyle={getStaggerStyle(i)}
               visible={isVisible}
             />
           ))}

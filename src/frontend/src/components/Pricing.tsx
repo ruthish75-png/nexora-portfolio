@@ -1,5 +1,10 @@
 import { Check } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
+import {
+  useIntersectionOnce,
+  useStaggerAnimation,
+} from "../hooks/useScrollAnimation";
+import { useScrollAnimation } from "../hooks/useScrollAnimation";
 
 interface PricingTier {
   name: string;
@@ -64,26 +69,16 @@ const tiers: PricingTier[] = [
   },
 ];
 
-function PricingCard({ tier, index }: { tier: PricingTier; index: number }) {
+function PricingCard({
+  tier,
+  staggerStyle,
+  visible,
+}: {
+  tier: PricingTier;
+  staggerStyle: React.CSSProperties;
+  visible: boolean;
+}) {
   const cardRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = cardRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => {
-            el.classList.add("animate-in");
-          }, index * 150);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.15 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [index]);
 
   function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
     const card = cardRef.current;
@@ -93,16 +88,16 @@ function PricingCard({ tier, index }: { tier: PricingTier; index: number }) {
     const y = e.clientY - rect.top;
     const cx = rect.width / 2;
     const cy = rect.height / 2;
-    const rotateX = ((y - cy) / cy) * -8;
-    const rotateY = ((x - cx) / cx) * 8;
-    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+    const rotateX = ((y - cy) / cy) * -6;
+    const rotateY = ((x - cx) / cx) * 6;
+    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px) scale(1.02)`;
   }
 
   function handleMouseLeave() {
     const card = cardRef.current;
     if (!card) return;
     card.style.transform =
-      "perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)";
+      "perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0) scale(1)";
   }
 
   const waUrl = `https://wa.me/918531079952?text=${encodeURIComponent(tier.waMessage)}`;
@@ -110,14 +105,17 @@ function PricingCard({ tier, index }: { tier: PricingTier; index: number }) {
   return (
     <div
       ref={cardRef}
-      className="section-animate relative flex flex-col rounded-2xl p-0.5 transition-smooth"
+      className={`liquid-reveal relative flex flex-col rounded-2xl p-0.5 ${visible ? "is-visible" : ""}`}
       style={{
+        ...staggerStyle,
         background: tier.popular
           ? "linear-gradient(135deg, #FFD700 0%, #C9A227 50%, #FFD700 100%)"
           : "rgba(255,255,255,0.07)",
         boxShadow: tier.popular
           ? "0 0 32px rgba(255,215,0,0.25), 0 8px 40px rgba(0,0,0,0.5)"
           : "0 8px 40px rgba(0,0,0,0.4)",
+        transition:
+          "transform 0.4s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s cubic-bezier(0.34,1.56,0.64,1)",
       }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
@@ -224,11 +222,7 @@ function PricingCard({ tier, index }: { tier: PricingTier; index: number }) {
           target="_blank"
           rel="noopener noreferrer"
           className={tier.popular ? "btn-primary" : "btn-secondary"}
-          style={
-            tier.popular
-              ? { justifyContent: "center", width: "100%" }
-              : { justifyContent: "center", width: "100%" }
-          }
+          style={{ justifyContent: "center", width: "100%" }}
           data-ocid={`pricing-cta-${tier.name.toLowerCase()}`}
         >
           <svg
@@ -249,27 +243,16 @@ function PricingCard({ tier, index }: { tier: PricingTier; index: number }) {
 }
 
 export default function Pricing() {
-  const titleRef = useRef<HTMLDivElement>(null);
+  const { ref, isVisible } = useScrollAnimation();
+  const { getStaggerStyle } = useStaggerAnimation(isVisible, 150, 80);
 
-  useEffect(() => {
-    const el = titleRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          el.classList.add("animate-in");
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.2 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const onTitleVisible = useCallback(() => {}, []);
+  const titleRef = useIntersectionOnce(onTitleVisible, 0.2);
 
   return (
     <section
       id="pricing"
+      ref={ref as React.RefObject<HTMLElement>}
       className="relative py-24 px-4"
       style={{
         background:
@@ -290,7 +273,7 @@ export default function Pricing() {
         {/* Section header */}
         <div
           ref={titleRef}
-          className="section-animate text-center mb-16"
+          className={`liquid-fade-scale text-center mb-16 ${isVisible ? "is-visible" : ""}`}
           data-ocid="pricing-section-header"
         >
           <p
@@ -328,7 +311,12 @@ export default function Pricing() {
         {/* Cards grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
           {tiers.map((tier, i) => (
-            <PricingCard key={tier.name} tier={tier} index={i} />
+            <PricingCard
+              key={tier.name}
+              tier={tier}
+              staggerStyle={getStaggerStyle(i)}
+              visible={isVisible}
+            />
           ))}
         </div>
 
@@ -342,7 +330,7 @@ export default function Pricing() {
             href="https://wa.me/918531079952?text=Hi!%20I%20have%20a%20custom%20requirement"
             target="_blank"
             rel="noopener noreferrer"
-            className="transition-smooth"
+            className="transition-ios"
             style={{ color: "rgba(255,215,0,0.5)" }}
             onMouseEnter={(e) => {
               (e.currentTarget as HTMLAnchorElement).style.color = "#FFD700";

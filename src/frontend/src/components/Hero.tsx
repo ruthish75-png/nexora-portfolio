@@ -1,5 +1,6 @@
 import { ChevronDown, MessageCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import WaterBackground from "./WaterBackground";
 
 const TYPING_TEXTS = [
   "Food Stall Websites",
@@ -19,12 +20,24 @@ const PARTICLES = Array.from({ length: 50 }, (_, i) => ({
   opacity: 0.2 + ((i * 11) % 4) * 0.1,
 }));
 
+/**
+ * Hero section with iOS-style staggered entrance animations.
+ * Each content block fades up with spring motion (heroFadeUp keyframe).
+ * Delays: logo→0ms, tagline→120ms, headline→240ms, typing→360ms, CTAs→480ms, trust→600ms
+ */
 export default function Hero() {
   const [typedText, setTypedText] = useState("");
   const [showCursor, setShowCursor] = useState(true);
+  const [entered, setEntered] = useState(false);
   const indexRef = useRef(0);
   const charIndexRef = useRef(0);
   const deletingRef = useRef(false);
+
+  // Trigger hero entrance on mount (after a short grace period for loader)
+  useEffect(() => {
+    const t = setTimeout(() => setEntered(true), 180);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout>;
@@ -69,6 +82,9 @@ export default function Hero() {
       className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden"
       style={{ background: "#000000" }}
     >
+      {/* Water ripple canvas — full hero background */}
+      <WaterBackground />
+
       {/* Animated radial glows */}
       <div
         className="absolute inset-0 pointer-events-none"
@@ -97,10 +113,13 @@ export default function Hero() {
         ))}
       </div>
 
-      {/* Content */}
+      {/* Content — each child has an iOS spring entrance animation */}
       <div className="relative z-10 text-center px-4 max-w-5xl mx-auto">
-        {/* Brand name */}
-        <div className="mb-4">
+        {/* Brand name — enters first */}
+        <div
+          className={`mb-4 hero-enter ${entered ? "" : ""}`}
+          style={{ animationDelay: "0ms", opacity: entered ? undefined : 0 }}
+        >
           <h1
             className="font-display font-black tracking-widest gradient-text text-glow-gold"
             style={{ fontSize: "clamp(3.5rem, 12vw, 8rem)", lineHeight: 1 }}
@@ -117,8 +136,12 @@ export default function Hero() {
 
         {/* Main headline */}
         <h2
-          className="font-display font-bold text-foreground mt-6 mb-4"
-          style={{ fontSize: "clamp(1.6rem, 4vw, 3.2rem)", lineHeight: 1.2 }}
+          className="font-display font-bold text-foreground mt-6 mb-4 hero-enter"
+          style={{
+            fontSize: "clamp(1.6rem, 4vw, 3.2rem)",
+            lineHeight: 1.2,
+            animationDelay: "240ms",
+          }}
         >
           We Build <span className="gradient-text">Stunning Websites</span>
           <br />
@@ -127,8 +150,8 @@ export default function Hero() {
 
         {/* Typing animation */}
         <div
-          className="font-body text-lg md:text-xl mb-8 h-8 flex items-center justify-center gap-1"
-          style={{ color: "rgba(255,215,0,0.75)" }}
+          className="font-body text-lg md:text-xl mb-8 h-8 flex items-center justify-center gap-1 hero-enter"
+          style={{ color: "rgba(255,215,0,0.75)", animationDelay: "360ms" }}
         >
           <span>{typedText}</span>
           <span
@@ -139,7 +162,10 @@ export default function Hero() {
         </div>
 
         {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+        <div
+          className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8 hero-enter"
+          style={{ animationDelay: "480ms" }}
+        >
           <a
             href="https://wa.me/918531079952"
             target="_blank"
@@ -162,24 +188,21 @@ export default function Hero() {
 
         {/* Trust line */}
         <p
-          className="text-sm font-body"
-          style={{ color: "rgba(255,255,255,0.35)" }}
+          className="text-sm font-body hero-enter"
+          style={{ color: "rgba(255,255,255,0.35)", animationDelay: "600ms" }}
         >
           Affordable Pricing&nbsp;&nbsp;•&nbsp;&nbsp;Fast
           Delivery&nbsp;&nbsp;•&nbsp;&nbsp;Mobile Friendly
         </p>
       </div>
 
-      {/* Scroll indicator */}
+      {/* Scroll indicator — floats with liquid motion */}
       <button
         type="button"
         onClick={scrollToServices}
         aria-label="Scroll down"
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 transition-smooth"
-        style={{
-          color: "rgba(255,215,0,0.4)",
-          animation: "float 2.5s ease-in-out infinite",
-        }}
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 liquid-float transition-ios"
+        style={{ color: "rgba(255,215,0,0.4)" }}
       >
         <ChevronDown size={28} />
       </button>
